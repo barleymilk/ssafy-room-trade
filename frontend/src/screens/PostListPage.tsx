@@ -6,7 +6,7 @@ import { useFavoriteIds, useToggleFavorite } from '../favorites';
 import { getCurrentUserId } from '../session';
 import { StatusStatePreset } from '../components/StatusState';
 import { api, type PostCategory, type PostListItem, type PostStatus } from '../api';
-import { formatDistance, formatMoney, statusLabel } from '../format';
+import { formatDistance, formatRoomPriceLine, statusLabel } from '../format';
 import { FabNewPost } from '../components/FabNewPost';
 import { CARD_GRID, PAGE_MAIN } from '../layout';
 import { POST_LIST_PATH, postDetailBackState } from '../postNavigation';
@@ -296,14 +296,12 @@ function PostCard({
         </div>
 
         <Link className="mt-2 block md:mt-5" state={detailState} to={detailTo}>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xl font-extrabold tracking-normal text-[#0b55d9] md:text-4xl">{formatCardPrice(post)}</p>
-            {post.category === 'ROOM' && (
-              <span className="hidden rounded-full border border-[#99f6e4] bg-[#ecfdf5] px-4 py-1 text-base font-bold text-[#0f766e] md:inline-flex">
-                교육장까지 {formatDistance(post.distance_from_ssafy_meters)}
-              </span>
-            )}
-          </div>
+          <p className="text-xl font-extrabold tracking-normal text-[#0b55d9] md:text-4xl">{formatRoomPriceLine(post)}</p>
+          {post.category === 'ROOM' && post.distance_from_ssafy_meters != null && (
+            <span className="mt-2 inline-flex rounded-full border border-[#99f6e4] bg-[#ecfdf5] px-3 py-1 text-xs font-bold text-[#0f766e] md:mt-3 md:px-4 md:text-sm">
+              교육장까지 {formatDistance(post.distance_from_ssafy_meters)}
+            </span>
+          )}
 
           <div className="mt-3 flex items-end justify-between gap-3 md:mt-6">
             <div className="min-w-0 text-sm md:text-2xl">
@@ -311,10 +309,12 @@ function PostCard({
                 <MapPin aria-hidden="true" className="size-4 shrink-0 md:size-6" />
                 <span className="truncate">{post.location}</span>
               </p>
-              <p className="mt-1 flex items-center gap-1 text-xs text-[#0b55d9] md:hidden">
-                <UserRoundCheck aria-hidden="true" className="size-3.5" />
-                {post.category === 'ROOM' ? `교육장까지 ${formatDistance(post.distance_from_ssafy_meters)}` : '판매자 확인'}
-              </p>
+              {post.category !== 'ROOM' && (
+                <p className="mt-1 flex items-center gap-1 text-xs text-[#0b55d9] md:hidden">
+                  <UserRoundCheck aria-hidden="true" className="size-3.5" />
+                  판매자 확인
+                </p>
+              )}
             </div>
 
             <span className={`shrink-0 text-sm md:text-base ${reserved ? 'text-[#92400e]' : available ? 'text-[#047857]' : 'text-[#64748b]'}`}>
@@ -345,11 +345,4 @@ function cardCategory(category: PostCategory) {
   if (category === 'ROOM') return { label: '원룸', className: 'bg-[#5eead4] text-[#065f46]' };
   if (category === 'ITEM') return { label: '생활물품', className: 'bg-[#dbeafe] text-[#0b55d9]' };
   return { label: '교재', className: 'bg-[#dbeafe] text-[#0b55d9]' };
-}
-
-function formatCardPrice(post: PostListItem) {
-  if (post.category === 'ROOM' && post.price > 0) {
-    return formatMoney(post.price);
-  }
-  return formatMoney(post.price);
 }

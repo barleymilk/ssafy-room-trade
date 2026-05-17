@@ -9,7 +9,7 @@ import {
   categoryLabel,
   formatChatTime,
   formatDistance,
-  formatMoney,
+  formatRoomPriceLine,
   statusBadgeClass,
   statusLabel,
 } from '../format';
@@ -217,7 +217,7 @@ function SavedPostCard({ post }: { post: PostListItem }) {
           <span className="truncate">{post.location}</span>
         </p>
         <div className="mt-2 flex items-end justify-between gap-2 md:mt-3">
-          <p className="text-base font-extrabold text-[#2563eb] md:text-xl">{formatMoney(post.price)}</p>
+          <p className="text-base font-extrabold text-[#2563eb] md:text-xl">{formatRoomPriceLine(post)}</p>
           <span className="shrink-0 text-xs text-[#64748b] md:text-sm">{formatChatTime(post.created_at)}</span>
         </div>
       </Link>

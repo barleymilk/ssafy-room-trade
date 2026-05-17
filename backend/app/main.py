@@ -9,7 +9,7 @@ from app.core.database import Base, engine
 def create_app() -> FastAPI:
     Base.metadata.create_all(bind=engine)
 
-    app = FastAPI(title="SSAFY Service API")
+    app = FastAPI(title="들락날룸 API")
 
     app.add_middleware(
         CORSMiddleware,
