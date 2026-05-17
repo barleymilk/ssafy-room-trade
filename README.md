@@ -186,6 +186,9 @@
 └── docs
 ```
 
+## 실시간 채팅 흐름도
+<img src="docs/chat_flowchart.png" alt="모바일 채팅 상세" width="400">
+
 ## 실행 방법
 
 ### 1. 환경 변수 준비
