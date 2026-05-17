@@ -5,7 +5,11 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('accessToken');
   const userId = localStorage.getItem('currentUserId');
+  if (token) {
+    config.headers['Authorization'] = `Bearer ${token}`;
+  }
   if (userId) {
     config.headers['x-user-id'] = userId;
   }
@@ -14,6 +18,7 @@ api.interceptors.request.use((config) => {
 
 export type User = {
   id: string;
+  email: string;
   nickname: string;
 };
 
