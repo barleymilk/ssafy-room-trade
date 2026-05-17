@@ -9,10 +9,7 @@ cloudinary==1.41.0
 httpx==0.28.1
 cryptography==44.0.0
 python-jose==3.3.0
-<<<<<<< HEAD
 bcrypt==4.1.3
 email-validator==2.2.0
-=======
 passlib[bcrypt]==1.7.4
 bcrypt==4.0.1
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
