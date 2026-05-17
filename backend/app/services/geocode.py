@@ -14,22 +14,31 @@ MOCK_COORDINATES = [
 
 
 async def geocode_address(address: str) -> GeocodeRead:
-    if settings.use_mock_geocode or not settings.kakao_rest_api_key:
-        return _mock_geocode(address)
+    # if settings.use_mock_geocode or not settings.kakao_rest_api_key:
+    #     return _mock_geocode(address)
+    print(f"검색어: {address}", flush=True)
 
     async with httpx.AsyncClient(timeout=5) as client:
         response = await client.get(
-            "https://dapi.kakao.com/v2/local/search/address.json",
+            "https://dapi.kakao.com/v2/local/search/keyword.json",
             params={"query": address},
             headers={"Authorization": f"KakaoAK {settings.kakao_rest_api_key}"},
         )
+
+    print(f"[카카오 응답 도착] HTTP 상태 코드: {response.status_code}", flush=True)
+    print(f"[카카오 실제 JSON 데이터]: {response.json()}", flush=True)
+    print("[END] geocode_address 함수 종료!\n", flush=True)
 
     if response.status_code != 200:
         raise HTTPException(status_code=502, detail="지도 API 요청에 실패했습니다.")
 
     documents = response.json().get("documents", [])
     if not documents:
-        raise HTTPException(status_code=404, detail="주소를 찾을 수 없습니다.")
+        return _build_result(
+            address=f"{address} (위치 확인 불가)",
+            latitude=settings.ssafy_gumi_lat,
+            longitude=settings.ssafy_gumi_lng
+        )
 
     first = documents[0]
     latitude = float(first["y"])
