@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowLeft,
@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, type PostDetail, type PostStatus } from '../api';
+import { api, type PostDetail } from '../api';
 import {
   detailCategoryBadge,
   formatDistance,
@@ -34,7 +34,6 @@ const PLACEHOLDER_IMAGES = [
 export function PostDetailPage() {
   const { postId } = useParams();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const currentUserId = getCurrentUserId();
   const [selectedImage, setSelectedImage] = useState(0);
   const [liked, setLiked] = useState(false);
@@ -53,11 +52,6 @@ export function PostDetailPage() {
     if (!post) return;
     setLiked(toggleSavedPost(currentUserId, post.id));
   }
-
-  const statusMutation = useMutation({
-    mutationFn: async (status: PostStatus) => (await api.patch(`/posts/${postId}/status`, { status })).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['post', postId] }),
-  });
 
   const chatMutation = useMutation({
     mutationFn: async () => (await api.post('/chatrooms', { post_id: Number(postId) })).data,
@@ -162,24 +156,6 @@ export function PostDetailPage() {
               <RoomInfoCard post={post} />
             )}
 
-            {isAuthor && (
-              <div className="mt-6 hidden flex-wrap gap-2 md:flex">
-                {(['AVAILABLE', 'RESERVED', 'DONE'] as PostStatus[]).map((status) => (
-                  <button
-                    key={status}
-                    className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
-                      post.status === status
-                        ? 'border-[#2563eb] bg-[#eef4ff] text-[#2563eb]'
-                        : 'border-[#e2e8f0] bg-white text-[#64748b] hover:border-[#cbd5e1]'
-                    }`}
-                    onClick={() => statusMutation.mutate(status)}
-                    type="button"
-                  >
-                    {statusLabel(status)}
-                  </button>
-                ))}
-              </div>
-            )}
 
             {!isAuthor && (
               <div className="mt-8 hidden gap-3 md:flex">
@@ -258,24 +234,6 @@ export function PostDetailPage() {
         </div>
       )}
 
-      {isAuthor && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e2e8f0] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
-          <div className="grid grid-cols-3 gap-2">
-            {(['AVAILABLE', 'RESERVED', 'DONE'] as PostStatus[]).map((status) => (
-              <button
-                key={status}
-                className={`rounded-lg border py-2.5 text-sm font-semibold ${
-                  post.status === status ? 'border-[#2563eb] bg-[#eef4ff] text-[#2563eb]' : 'border-[#e2e8f0] bg-[#f8fafc]'
-                }`}
-                onClick={() => statusMutation.mutate(status)}
-                type="button"
-              >
-                {statusLabel(status)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </main>
   );
 }

@@ -36,6 +36,9 @@ export type PostListItem = {
   distance_from_ssafy_meters: number | null;
   author: User;
   created_at: string;
+  updated_at: string;
+  deposit?: number | null;
+  monthly_rent?: number | null;
 };
 
 export type PostDetail = PostListItem & {

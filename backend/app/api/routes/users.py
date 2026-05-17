@@ -1,6 +1,7 @@
 # app/routers/user.py
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from typing import Annotated
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -10,6 +11,7 @@ from app.schemas.user import UserCreate, UserRead, TokenResponse
 
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/users/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/api/users/login", auto_error=False)
 
 MOCK_USERS = [
     ("user_1", "구미 12기 김싸피", "ssafy1@example.com"),
@@ -79,5 +81,24 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     return user
 
 @router.get("/me", response_model=UserRead)
-def get_me(current_user: User = Depends(get_current_user)):
-    return current_user
+def get_me(
+    x_user_id: str | None = Header(default=None),
+    token: Annotated[str | None, Depends(oauth2_scheme_optional)] = None,
+    db: Session = Depends(get_db),
+) -> User:
+    """JWT 또는 x-user-id 헤더로 현재 사용자 조회."""
+    if token:
+        try:
+            user_id = decode_token(token)
+            user = db.get(User, user_id)
+            if user:
+                return user
+        except Exception:
+            pass
+
+    if x_user_id:
+        user = db.get(User, x_user_id)
+        if user:
+            return user
+
+    raise HTTPException(status_code=401, detail="인증이 필요합니다.")
