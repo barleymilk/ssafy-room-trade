@@ -36,51 +36,51 @@ export function LoginPage() {
             </div>
 
             <div className="space-y-7 md:mt-9 md:space-y-5">
-            <label className="block">
-              <span className="block text-lg font-bold text-[#111827] md:text-base">이메일</span>
-              <span className="mt-3 flex h-14 items-center gap-3 rounded-md border border-[#cbd5e1] bg-white px-4 text-lg text-[#111827] md:mt-2 md:h-12 md:text-base">
-                <Mail aria-hidden="true" className="size-6 shrink-0 text-[#64748b] md:hidden" />
-                <input
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-lg outline-none md:text-base"
-                  defaultValue="ssafy@example.com"
-                  type="email"
-                />
-              </span>
-            </label>
+              <label className="block">
+                <span className="block text-lg font-bold text-[#111827] md:text-base">이메일</span>
+                <span className="mt-3 flex h-14 items-center gap-3 rounded-md border border-[#cbd5e1] bg-white px-4 text-lg text-[#111827] md:mt-2 md:h-12 md:text-base">
+                  <Mail aria-hidden="true" className="size-6 shrink-0 text-[#64748b] md:hidden" />
+                  <input
+                    className="min-w-0 flex-1 border-0 bg-transparent p-0 text-lg outline-none md:text-base"
+                    defaultValue="ssafy@example.com"
+                    type="email"
+                  />
+                </span>
+              </label>
 
-            <label className="block">
-              <span className="block text-lg font-bold text-[#111827] md:text-base">비밀번호</span>
-              <span className="mt-3 flex h-14 items-center gap-3 rounded-md border border-[#cbd5e1] bg-white px-4 text-lg text-[#111827] md:mt-2 md:h-12 md:text-base">
-                <Lock aria-hidden="true" className="size-6 shrink-0 text-[#64748b] md:hidden" />
-                <input
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-lg tracking-[0.18em] outline-none md:text-base"
-                  defaultValue="ssafyrelay"
-                  type="password"
-                />
-              </span>
-            </label>
+              <label className="block">
+                <span className="block text-lg font-bold text-[#111827] md:text-base">비밀번호</span>
+                <span className="mt-3 flex h-14 items-center gap-3 rounded-md border border-[#cbd5e1] bg-white px-4 text-lg text-[#111827] md:mt-2 md:h-12 md:text-base">
+                  <Lock aria-hidden="true" className="size-6 shrink-0 text-[#64748b] md:hidden" />
+                  <input
+                    className="min-w-0 flex-1 border-0 bg-transparent p-0 text-lg tracking-[0.18em] outline-none md:text-base"
+                    defaultValue="ssafyrelay"
+                    type="password"
+                  />
+                </span>
+              </label>
 
-            <button
-              className="flex h-14 w-full items-center justify-center rounded-md bg-[#2563eb] text-lg font-bold text-white shadow-sm transition hover:bg-[#1d4ed8] focus:outline-none focus:ring-4 focus:ring-[#2563eb]/20 disabled:cursor-not-allowed disabled:bg-[#93c5fd] md:mt-1 md:h-12 md:text-base"
-              disabled={isLoading}
-              onClick={handleLogin}
-              type="button"
-            >
-              {isLoading ? '불러오는 중' : '로그인'}
-            </button>
-          </div>
-
-            <div className="mt-8 flex items-center justify-between gap-4 text-sm sm:text-base md:justify-center md:gap-5 md:text-sm">
-            <button className="text-[#334155] hover:text-[#2563eb]" type="button">
-              비밀번호 찾기
-            </button>
-            <span className="hidden h-4 w-px bg-[#e2e8f0] md:block" />
-            <div className="flex min-w-0 items-center gap-1 text-[#cbd5e1] md:text-[#64748b]">
-              <span className="truncate md:hidden">계정이 없으신가요?</span>
-              <button className="shrink-0 font-bold text-[#2563eb] hover:text-[#1d4ed8]" type="button">
-                회원가입
+              <button
+                className="flex h-14 w-full items-center justify-center rounded-md bg-[#2563eb] text-lg font-bold text-white shadow-sm transition hover:bg-[#1d4ed8] focus:outline-none focus:ring-4 focus:ring-[#2563eb]/20 disabled:cursor-not-allowed disabled:bg-[#93c5fd] md:mt-1 md:h-12 md:text-base"
+                disabled={isLoading}
+                onClick={handleLogin}
+                type="button"
+              >
+                {isLoading ? '불러오는 중' : '로그인'}
               </button>
             </div>
+
+            <div className="mt-8 flex items-center justify-between gap-4 text-sm sm:text-base md:justify-center md:gap-5 md:text-sm">
+              <button className="text-[#334155] hover:text-[#2563eb]" type="button">
+                비밀번호 찾기
+              </button>
+              <span className="hidden h-4 w-px bg-[#e2e8f0] md:block" />
+              <div className="flex min-w-0 items-center gap-1 text-[#cbd5e1] md:text-[#64748b]">
+                <span className="truncate md:hidden">계정이 없으신가요?</span>
+                <button className="shrink-0 font-bold text-[#2563eb] hover:text-[#1d4ed8]" type="button">
+                  회원가입
+                </button>
+              </div>
             </div>
           </div>
 
