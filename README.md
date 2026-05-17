@@ -6,11 +6,11 @@
 
 | 게시글 목록 | 게시글 상세 |
 | --- | --- |
-| <img src="docs/imgs/게시글 목록.png" alt="게시글 목록 화면" width="420"> | <img src="docs/imgs/게시글 상세1.png" alt="게시글 상세 화면" width="420"> |
+| <img src="docs/imgs/게시글 목록.png" alt="게시글 목록 화면" width="420"> | <img src="docs/imgs/게시글 상세1.png" alt="게시글 상세 화면" width="420"> |
 
 | 게시글 등록 | 채팅 상세 |
 | --- | --- |
-| <img src="docs/imgs/게시글 등록1.png" alt="게시글 등록 화면" width="420"> | <img src="docs/imgs/채팅 상세1.png" alt="채팅 상세 화면" width="420"> |
+| <img src="docs/imgs/게시글 등록1.png" alt="게시글 등록 화면" width="420"> | <img src="docs/imgs/채팅 상세1.png" alt="채팅 상세 화면" width="420"> |
 
 <details>
 <summary>전체 화면 갤러리 보기</summary>
@@ -19,49 +19,49 @@
 
 | 로그인 | 회원가입 |
 | --- | --- |
-| <img src="docs/imgs/로그인.png" alt="로그인 화면" width="420"> | <img src="docs/imgs/회원가입1.png" alt="회원가입 화면" width="420"> |
+| <img src="docs/imgs/로그인.png" alt="로그인 화면" width="420"> | <img src="docs/imgs/회원가입1.png" alt="회원가입 화면" width="420"> |
 
 | 회원가입 완료 |
 | --- |
-| <img src="docs/imgs/회원가입2.png" alt="회원가입 완료 화면" width="420"> |
+| <img src="docs/imgs/회원가입2.png" alt="회원가입 완료 화면" width="420"> |
 
 ### 탐색과 검색
 
 | 게시글 목록 | 검색 기능 |
 | --- | --- |
-| <img src="docs/imgs/게시글 목록.png" alt="게시글 목록 화면" width="420"> | <img src="docs/imgs/검색 기능.png" alt="검색 기능 화면" width="420"> |
+| <img src="docs/imgs/게시글 목록.png" alt="게시글 목록 화면" width="420"> | <img src="docs/imgs/검색 기능.png" alt="검색 기능 화면" width="420"> |
 
 | 찜한 글 | 내 정보 |
 | --- | --- |
-| <img src="docs/imgs/찜한 글.png" alt="찜한 글 화면" width="420"> | <img src="docs/imgs/내 정보.png" alt="내 정보 화면" width="420"> |
+| <img src="docs/imgs/찜한 글.png" alt="찜한 글 화면" width="420"> | <img src="docs/imgs/내 정보.png" alt="내 정보 화면" width="420"> |
 
 ### 게시글 등록과 상세
 
 | 등록 기본 정보 | 주소 확인 |
 | --- | --- |
-| <img src="docs/imgs/게시글 등록1.png" alt="게시글 등록 기본 정보 화면" width="420"> | <img src="docs/imgs/게시글 등록2 - 주소.png" alt="게시글 등록 주소 확인 화면" width="420"> |
+| <img src="docs/imgs/게시글 등록1.png" alt="게시글 등록 기본 정보 화면" width="420"> | <img src="docs/imgs/게시글 등록2 - 주소.png" alt="게시글 등록 주소 확인 화면" width="420"> |
 
 | 등록 상세 정보 | 등록 확인 |
 | --- | --- |
-| <img src="docs/imgs/게시글 등록3.png" alt="게시글 등록 상세 정보 화면" width="420"> | <img src="docs/imgs/게시글 등록4 - 확인.png" alt="게시글 등록 확인 모달" width="420"> |
+| <img src="docs/imgs/게시글 등록3.png" alt="게시글 등록 상세 정보 화면" width="420"> | <img src="docs/imgs/게시글 등록4 - 확인.png" alt="게시글 등록 확인 모달" width="420"> |
 
 | 등록 후 상세 | 상세 정보 |
 | --- | --- |
-| <img src="docs/imgs/게시글 등록 이후 게시글 상세.png" alt="게시글 등록 이후 상세 화면" width="420"> | <img src="docs/imgs/게시글 상세2.png" alt="게시글 상세 추가 정보 화면" width="420"> |
+| <img src="docs/imgs/게시글 등록 이후 게시글 상세.png" alt="게시글 등록 이후 상세 화면" width="420"> | <img src="docs/imgs/게시글 상세2.png" alt="게시글 상세 추가 정보 화면" width="420"> |
 
 | 이미지 확대 |
 | --- |
-| <img src="docs/imgs/이미지 확대.png" alt="이미지 확대 화면" width="420"> |
+| <img src="docs/imgs/이미지 확대.png" alt="이미지 확대 화면" width="420"> |
 
 ### 관리와 채팅
 
 | 내 게시글 관리 | 채팅 목록 |
 | --- | --- |
-| <img src="docs/imgs/내 정보 - 내 게시글 목록.png" alt="내 게시글 관리 화면" width="420"> | <img src="docs/imgs/채팅 목록.png" alt="채팅 목록 화면" width="420"> |
+| <img src="docs/imgs/내 정보 - 내 게시글 목록.png" alt="내 게시글 관리 화면" width="420"> | <img src="docs/imgs/채팅 목록.png" alt="채팅 목록 화면" width="420"> |
 
 | 채팅 상세 | 이모티콘 입력 |
 | --- | --- |
-| <img src="docs/imgs/채팅 상세1.png" alt="채팅 상세 화면" width="420"> | <img src="docs/imgs/채팅 상세2.png" alt="채팅 상세 이모티콘 화면" width="420"> |
+| <img src="docs/imgs/채팅 상세1.png" alt="채팅 상세 화면" width="420"> | <img src="docs/imgs/채팅 상세2.png" alt="채팅 상세 이모티콘 화면" width="420"> |
 
 </details>
 
