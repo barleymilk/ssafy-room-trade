@@ -12,6 +12,16 @@
 | --- | --- |
 | <img src="docs/imgs/게시글 등록1.png" alt="게시글 등록 화면" width="420"> | <img src="docs/imgs/채팅 상세1.png" alt="채팅 상세 화면" width="420"> |
 
+### 모바일
+
+| 게시글 목록 | 게시글 상세 |
+| --- | --- |
+| <img src="docs/imgs-mobile/게시글 목록.png" alt="모바일 게시글 목록" width="280"> | <img src="docs/imgs-mobile/게시글 상세1.png" alt="모바일 게시글 상세" width="280"> |
+
+| 로그인 | 채팅 목록 |
+| --- | --- |
+| <img src="docs/imgs-mobile/로그인.png" alt="모바일 로그인" width="280"> | <img src="docs/imgs-mobile/채팅 목록.png" alt="모바일 채팅 목록" width="280"> |
+
 <details>
 <summary>전체 화면 갤러리 보기</summary>
 
@@ -62,6 +72,44 @@
 | 채팅 상세 | 이모티콘 입력 |
 | --- | --- |
 | <img src="docs/imgs/채팅 상세1.png" alt="채팅 상세 화면" width="420"> | <img src="docs/imgs/채팅 상세2.png" alt="채팅 상세 이모티콘 화면" width="420"> |
+
+### 모바일
+
+#### 인증
+
+| 로그인 | 회원가입 |
+| --- | --- |
+| <img src="docs/imgs-mobile/로그인.png" alt="모바일 로그인" width="280"> | <img src="docs/imgs-mobile/회원가입.png" alt="모바일 회원가입" width="280"> |
+
+#### 탐색
+
+| 게시글 목록 | 찜한 글 |
+| --- | --- |
+| <img src="docs/imgs-mobile/게시글 목록.png" alt="모바일 게시글 목록" width="280"> | <img src="docs/imgs-mobile/찜한 글.png" alt="모바일 찜한 글" width="280"> |
+
+| 내 정보 |
+| --- |
+| <img src="docs/imgs-mobile/내 정보.png" alt="모바일 내 정보" width="280"> |
+
+#### 게시글 상세
+
+| 상세 | 추가 정보 |
+| --- | --- |
+| <img src="docs/imgs-mobile/게시글 상세1.png" alt="모바일 게시글 상세" width="280"> | <img src="docs/imgs-mobile/게시글 상세2.png" alt="모바일 게시글 상세 추가" width="280"> |
+
+| 이미지 확대 |
+| --- |
+| <img src="docs/imgs-mobile/이미지 확대.png" alt="모바일 이미지 확대" width="280"> |
+
+#### 관리와 채팅
+
+| 내 게시글 관리 | 채팅 목록 |
+| --- | --- |
+| <img src="docs/imgs-mobile/내 정보 - 내 게시글 목록.png" alt="모바일 내 게시글 관리" width="280"> | <img src="docs/imgs-mobile/채팅 목록.png" alt="모바일 채팅 목록" width="280"> |
+
+| 채팅 상세 |
+| --- |
+| <img src="docs/imgs-mobile/채팅 상세.png" alt="모바일 채팅 상세" width="280"> |
 
 </details>
 
