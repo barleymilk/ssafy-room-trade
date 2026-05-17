@@ -6,16 +6,20 @@ import { setCurrentUser } from '../session';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { data = [], isLoading } = useQuery({
+  const { data = [], isLoading, isError } = useQuery({
     queryKey: ['mock-users'],
     queryFn: async () => (await api.get<User[]>('/users/mock')).data,
+    retry: 1,
+    staleTime: 60_000,
   });
 
   const handleLogin = () => {
-    const mockUser = data[0] ?? { id: 'mock-user', nickname: '김싸피' };
+    const mockUser = data[0] ?? { id: 'user_1', nickname: '김싸피' };
     setCurrentUser(mockUser);
     navigate('/posts');
   };
+
+  const loginPending = isLoading && !isError;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-4 py-8 text-[#111827] md:py-16">
@@ -60,13 +64,19 @@ export function LoginPage() {
                 </span>
               </label>
 
+              {isError && (
+                <p className="text-sm text-amber-700">
+                  서버 연결에 실패했습니다. 로그인을 누르면 임시 계정으로 진행합니다.
+                </p>
+              )}
+
               <button
                 className="flex h-14 w-full items-center justify-center rounded-md bg-[#2563eb] text-lg font-bold text-white shadow-sm transition hover:bg-[#1d4ed8] focus:outline-none focus:ring-4 focus:ring-[#2563eb]/20 disabled:cursor-not-allowed disabled:bg-[#93c5fd] md:mt-1 md:h-12 md:text-base"
-                disabled={isLoading}
+                disabled={loginPending}
                 onClick={handleLogin}
                 type="button"
               >
-                {isLoading ? '불러오는 중' : '로그인'}
+                {loginPending ? '불러오는 중…' : '로그인'}
               </button>
             </div>
 

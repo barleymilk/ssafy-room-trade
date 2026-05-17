@@ -9,7 +9,37 @@ from app.models.user import User
 from app.schemas.user import UserCreate, UserRead, TokenResponse
 
 router = APIRouter()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/users/login")
+
+MOCK_USERS = [
+    ("user_1", "구미 12기 김싸피", "ssafy1@example.com"),
+    ("user_2", "구미 13기 이싸피", "ssafy2@example.com"),
+    ("user_3", "구미 12기 박싸피", "ssafy3@example.com"),
+]
+MOCK_PASSWORD = "ssafyrelay"
+
+
+@router.get("/mock", response_model=list[UserRead])
+def get_mock_users(db: Session = Depends(get_db)) -> list[User]:
+    """MVP 더미 로그인용 계정 목록."""
+    for user_id, nickname, email in MOCK_USERS:
+        user = db.get(User, user_id)
+        if user:
+            user.nickname = nickname
+            user.email = email
+            user.password = hash_password(MOCK_PASSWORD)
+        else:
+            db.add(
+                User(
+                    id=user_id,
+                    nickname=nickname,
+                    email=email,
+                    password=hash_password(MOCK_PASSWORD),
+                )
+            )
+    db.commit()
+    return db.query(User).filter(User.id.in_([item[0] for item in MOCK_USERS])).order_by(User.id).all()
+
 
 # ── 회원가입 ──────────────────────────────────────────
 @router.post("/register", response_model=UserRead, status_code=201)
