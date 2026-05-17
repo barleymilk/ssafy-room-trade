@@ -1,6 +1,6 @@
 # 들락날룸
 
-SSAFY 구미 교육생을 위한 원룸, 생활물품, 교재 양도 마켓플레이스 MVP입니다. 교육생끼리 필요한 물건과 방 정보를 안전하게 이어받고, 게시글 등록부터 찜, 채팅, 내 게시글 관리까지 한 흐름으로 사용할 수 있도록 구성했습니다.
+들락날룸은 SSAFY 구미 교육생을 위한 원룸, 생활물품, 교재 양도 마켓플레이스 MVP입니다. 교육생끼리 필요한 물건과 방 정보를 안전하게 이어받고, 게시글 등록부터 찜, 채팅, 내 게시글 관리까지 한 흐름으로 사용할 수 있도록 구성했습니다.
 
 ## 주요 기능
 
@@ -67,7 +67,9 @@ SSAFY 구미 교육생을 위한 원룸, 생활물품, 교재 양도 마켓플�
 │       ├── components
 │       ├── screens         # page-level screens
 │       ├── api.ts
+│       ├── brand.ts        # app name and shared brand copy
 │       ├── favorites.ts
+│       ├── postNavigation.ts
 │       ├── postForm.ts
 │       └── session.ts
 └── docs
@@ -132,7 +134,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 ## 개발용 계정
 
-앱 진입 시 `/api/users/mock` 호출로 아래 계정이 DB에 생성됩니다.
+앱 진입 시 `/api/users/mock` 호출로 아래 계정이 DB에 생성됩니다. 비밀번호 `ssafyrelay`는 개발용 고정 값이며, 서비스명 변경과 무관하게 유지됩니다.
 
 | 이메일 | 비밀번호 | 닉네임 |
 | --- | --- | --- |
@@ -225,6 +227,8 @@ docker compose logs -f frontend
 
 ## 개발 메모
 
+- 앱 표기명은 프론트엔드의 `frontend/src/brand.ts`에서 관리합니다.
+- FastAPI 문서 제목은 `들락날룸 API`로 설정되어 있습니다.
 - FastAPI 앱 시작 시 `Base.metadata.create_all()`이 실행되어 개발 환경에서 테이블이 자동 생성됩니다.
 - Alembic 마이그레이션 파일도 포함되어 있으므로 운영에 가까운 환경에서는 `alembic upgrade head` 흐름을 사용하는 것이 좋습니다.
 - 찜 기능은 서버 API 기반이며, 이전 localStorage 찜 데이터는 로그인 후 한 번 서버로 이전됩니다.
