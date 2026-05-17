@@ -1,12 +1,14 @@
 import { Bell, CircleUserRound, Heart, Home, MessageSquareText, Search, User } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate, useRoutes } from 'react-router-dom';
-import { getCurrentUserNickname } from '../session';
+import { getCurrentUserId, getCurrentUserNickname } from '../session';
 import { ChatListPage } from './ChatListPage';
 import { ChatRoomPage } from './ChatRoomPage';
 import { LoginPage } from './LoginPage';
 import { NewPostPage } from './NewPostPage';
 import { PostDetailPage } from './PostDetailPage';
 import { PostListPage } from './PostListPage';
+import { MyPostsPage } from './MyPostsPage';
+import { ProfilePage } from './ProfilePage';
 import { SavedPostsPage } from './SavedPostsPage';
 
 function NotFoundPage() {
@@ -29,7 +31,11 @@ export function App() {
   const hideAppChrome =
     location.pathname === '/login' || location.pathname === '/posts/new' || isPostDetail || isChatRoom;
   const showBottomNav =
-    location.pathname === '/posts' || location.pathname === '/chats' || location.pathname === '/saved';
+    location.pathname === '/posts' ||
+    location.pathname === '/chats' ||
+    location.pathname === '/saved' ||
+    location.pathname === '/my-posts' ||
+    location.pathname === '/profile';
 
   const page = useRoutes([
     { index: true, element: <Navigate replace to="/posts" /> },
@@ -38,6 +44,8 @@ export function App() {
     { path: 'posts/new', element: <NewPostPage /> },
     { path: 'posts/:postId', element: <PostDetailPage /> },
     { path: 'saved', element: <SavedPostsPage /> },
+    { path: 'my-posts', element: <MyPostsPage /> },
+    { path: 'profile', element: <ProfilePage /> },
     { path: 'chats', element: <ChatListPage /> },
     { path: 'chats/:roomId', element: <ChatRoomPage /> },
     { path: '*', element: <NotFoundPage /> },
@@ -48,8 +56,16 @@ export function App() {
       {!hideAppChrome && (
         <AppHeader
           nickname={nickname}
-          onProfileClick={() => navigate('/login')}
-          pageTitle={location.pathname === '/saved' ? '찜한 글' : undefined}
+          onProfileClick={() => navigate(getCurrentUserId() ? '/profile' : '/login')}
+          pageTitle={
+            location.pathname === '/saved'
+              ? '찜한 글'
+              : location.pathname === '/my-posts'
+                ? '내 게시글 관리'
+                : location.pathname === '/profile'
+                  ? '내 정보'
+                  : undefined
+          }
           pathname={location.pathname}
         />
       )}
@@ -93,7 +109,11 @@ function AppHeader({
               </Link>
             ))}
             <button
-              className={headerNavLinkClass(pathname === '/login')}
+              className={
+                pathname === '/profile'
+                  ? 'rounded-lg bg-[#eef4ff] px-3 py-1.5 font-bold text-[#0b55d9]'
+                  : headerNavLinkClass(pathname === '/login')
+              }
               onClick={onProfileClick}
               type="button"
             >
@@ -120,7 +140,18 @@ function AppHeader({
 
       <div className="bg-[#2563eb] px-3 pb-2 pt-2 md:hidden">
         <div className="flex items-center justify-between text-white">
-          <Link className="text-lg font-bold" to={pageTitle ? '/saved' : '/posts'}>
+          <Link
+            className="text-lg font-bold"
+            to={
+              pageTitle === '찜한 글'
+                ? '/saved'
+                : pageTitle === '내 게시글 관리'
+                  ? '/my-posts'
+                  : pageTitle === '내 정보'
+                    ? '/profile'
+                    : '/posts'
+            }
+          >
             {pageTitle ?? 'SSAFY Relay'}
           </Link>
           <div className="flex items-center gap-4">
@@ -160,7 +191,12 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
     { label: '홈', to: '/posts', icon: Home, active: pathname === '/posts' },
     { label: '채팅', to: '/chats', icon: MessageSquareText, active: pathname === '/chats' },
     { label: '찜', to: '/saved', icon: Heart, active: pathname === '/saved' },
-    { label: '내 정보', to: '/login', icon: User, active: pathname === '/login' },
+    {
+      label: '내 정보',
+      to: getCurrentUserId() ? '/profile' : '/login',
+      icon: User,
+      active: pathname === '/profile' || pathname === '/login',
+    },
   ];
 
   return (

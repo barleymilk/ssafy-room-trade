@@ -38,6 +38,24 @@ def list_posts(
     return [_to_post_list(post) for post in posts]
 
 
+@router.get("/mine", response_model=list[PostListRead])
+def list_my_posts(
+    status: PostStatus | None = None,
+    x_user_id: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+) -> list[PostListRead]:
+    user = require_user(db, x_user_id)
+    query = (
+        db.query(Post)
+        .options(joinedload(Post.author), joinedload(Post.images))
+        .filter(Post.author_id == user.id)
+    )
+    if status:
+        query = query.filter(Post.status == status)
+    posts = query.order_by(Post.created_at.desc()).all()
+    return [_to_post_list(post) for post in posts]
+
+
 @router.get("/{post_id}", response_model=PostDetailRead)
 def get_post(post_id: int, db: Session = Depends(get_db)) -> Post:
     post = (
@@ -139,6 +157,24 @@ def update_post_status(
     return {"id": post.id, "status": post.status.value}
 
 
+@router.delete("/{post_id}", response_model=dict[str, int])
+def delete_post(
+    post_id: int,
+    x_user_id: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+) -> dict[str, int]:
+    user = require_user(db, x_user_id)
+    post = db.get(Post, post_id)
+    if not post:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    if post.author_id != user.id:
+        raise HTTPException(status_code=403, detail="작성자만 삭제할 수 있습니다.")
+
+    db.delete(post)
+    db.commit()
+    return {"id": post_id}
+
+
 def _to_post_list(post: Post) -> PostListRead:
     thumbnail = post.images[0].url if post.images else None
     return PostListRead(
@@ -152,4 +188,7 @@ def _to_post_list(post: Post) -> PostListRead:
         distance_from_ssafy_meters=post.distance_from_ssafy_meters,
         author=post.author,
         created_at=post.created_at,
+        updated_at=post.updated_at,
+        deposit=post.deposit,
+        monthly_rent=post.monthly_rent,
     )
