@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, type ChatRoom, type PostListItem, type User } from '../api';
 import { useFavorites } from '../favorites';
+import { APP_COPYRIGHT, APP_NAME } from '../brand';
 import { CARD_SURFACE, PAGE_DESKTOP_TITLE, PAGE_MAIN } from '../layout';
 import { clearCurrentUser, getCurrentUserId, getCurrentUserNickname } from '../session';
 
@@ -131,11 +132,11 @@ export function ProfilePage() {
       </section>
 
       <p className="mt-8 hidden text-center text-sm text-[#94a3b8] md:block">
-        버전 1.2.4 (SSAFY Gumi Campus)
+        버전 1.2.4 ({APP_NAME})
       </p>
       <footer className="mt-10 pb-2 text-center text-xs leading-relaxed text-[#94a3b8] md:hidden">
-        <p>싸피릴레이 v1.2.0</p>
-        <p>© 2024 SSAFY Relay. All rights reserved.</p>
+        <p>{APP_NAME} v1.2.0</p>
+        <p>{APP_COPYRIGHT}</p>
       </footer>
 
     </main>

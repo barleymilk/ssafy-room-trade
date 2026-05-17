@@ -6,6 +6,8 @@ export const favoritesQueryKey = (category?: PostCategory | null) =>
 
 export const favoriteStatusQueryKey = (postId: number) => ['favorite', postId] as const;
 
+export const favoriteIdsQueryKey = ['favoriteIds'] as const;
+
 const LEGACY_STORAGE_PREFIX = 'savedPostIds';
 const MIGRATED_KEY = 'favoritesMigrated';
 
@@ -46,6 +48,10 @@ export function fetchFavoriteStatus(postId: number) {
   return api.get<{ saved: boolean }>(`/favorites/${postId}`).then((res) => res.data.saved);
 }
 
+export function fetchFavoriteIds() {
+  return api.get<number[]>('/favorites/ids').then((res) => res.data);
+}
+
 export function useFavorites(category?: PostCategory | null, enabled = true) {
   return useQuery({
     queryKey: favoritesQueryKey(category),
@@ -59,6 +65,14 @@ export function useFavoriteStatus(postId: number | undefined, enabled: boolean) 
     queryKey: favoriteStatusQueryKey(postId ?? 0),
     queryFn: () => fetchFavoriteStatus(postId!),
     enabled: enabled && postId != null,
+  });
+}
+
+export function useFavoriteIds(enabled = true) {
+  return useQuery({
+    queryKey: favoriteIdsQueryKey,
+    queryFn: fetchFavoriteIds,
+    enabled,
   });
 }
 
@@ -76,6 +90,7 @@ export function useToggleFavorite() {
     },
     onSuccess: (_saved, { postId }) => {
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: favoriteIdsQueryKey });
       queryClient.invalidateQueries({ queryKey: favoriteStatusQueryKey(postId) });
     },
   });

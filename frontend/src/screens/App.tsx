@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react';
-import { Bell, CircleUserRound, Heart, Home, MessageSquareText, Search, User } from 'lucide-react';
+import { CircleUserRound, Heart, Home, MessageSquareText, Search, User } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useRoutes, useSearchParams } from 'react-router-dom';
 import { MOBILE_BOTTOM_NAV } from '../layout';
 import { POST_SEARCH_PARAM, getPostSearchKeyword } from '../postsQuery';
+import { APP_NAME } from '../brand';
 import { migrateLocalFavorites } from '../favorites';
 import { getCurrentUserId, getCurrentUserNickname, isLoggedIn } from '../session';
 import { ChatListPage } from './ChatListPage';
@@ -162,7 +163,7 @@ function AppHeader({
       <div className="mx-auto hidden min-h-[92px] max-w-[1280px] items-center justify-between md:flex md:px-12 lg:px-16 xl:px-20">
         <div className="flex items-center gap-8">
           <Link to="/posts" className="text-3xl font-extrabold tracking-normal text-[#0b55d9]">
-            싸피릴레이
+            {APP_NAME}
           </Link>
           <nav className="flex items-center gap-6 text-base font-medium">
             {[
@@ -210,20 +211,15 @@ function AppHeader({
               value={searchDraft}
             />
           </form>
-          <Bell aria-hidden="true" className="size-7 text-[#111827]" />
-          <MessageSquareText aria-hidden="true" className="size-7 text-[#111827]" />
-          <CircleUserRound aria-hidden="true" className="size-8 text-[#111827]" />
         </div>
       </div>
 
       <div className="bg-[#2563eb] px-3 pb-2 pt-2 md:hidden">
         <div className="flex items-center justify-between text-white">
           <Link className="text-lg font-bold" to={pageTitle ? mobileTitleLink : '/posts'}>
-            {pageTitle ?? 'SSAFY Relay'}
+            {pageTitle ?? APP_NAME}
           </Link>
-          <div className="flex items-center gap-4">
-            <Bell aria-hidden="true" className="size-5" />
-            <button
+          <button
               aria-label={nickname ? `${nickname} 프로필` : '로그인'}
               className="size-6 overflow-hidden rounded-full border border-white/60 bg-white/20"
               onClick={onProfileClick}
@@ -231,7 +227,6 @@ function AppHeader({
             >
               <CircleUserRound aria-hidden="true" className="size-full text-white" />
             </button>
-          </div>
         </div>
         <form
           className="mt-2 flex h-9 items-center gap-2 rounded-sm bg-white px-3 text-[#64748b]"

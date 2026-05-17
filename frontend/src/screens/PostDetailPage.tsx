@@ -23,6 +23,7 @@ import {
 } from '../format';
 import { useFavoriteStatus, useToggleFavorite } from '../favorites';
 import { SUBPAGE_HEADER, SUBPAGE_HEADER_INNER } from '../layout';
+import { APP_NAME } from '../brand';
 import { PostDetailLocationState, resolvePostDetailBack } from '../postNavigation';
 import { getCurrentUserId } from '../session';
 
@@ -103,7 +104,7 @@ export function PostDetailPage() {
             </button>
             <h1 className="flex-1 truncate text-center text-lg font-bold md:hidden">매물 상세</h1>
             <Link className="hidden text-2xl font-extrabold text-[#0b55d9] md:inline" to="/posts">
-              싸피릴레이
+              {APP_NAME}
             </Link>
             <span className="hidden text-base font-medium text-[#64748b] md:inline">매물 상세</span>
           </div>
