@@ -20,8 +20,8 @@ async def geocode_address(address: str) -> GeocodeRead:
 
     async with httpx.AsyncClient(timeout=5) as client:
         response = await client.get(
-            "https://dapi.kakao.com/v2/local/search/keyword.json",
-            params={"query": address},
+            "https://dapi.kakao.com/v2/local/search/address.json",
+            params={"query": address, "analyze_type": "exact"},
             headers={"Authorization": f"KakaoAK {settings.kakao_rest_api_key}"},
         )
 
