@@ -345,6 +345,7 @@ export function NewPostPage() {
                 {...register('title', { required: true })}
               />
             </Field>
+            {category !== 'ROOM' && (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label="가격">
                 <div className="relative">
@@ -371,6 +372,7 @@ export function NewPostPage() {
                 </div>
               </Field>
             </div>
+            )}
             <Field className="mt-4" label="설명">
               <textarea
                 className={`${inputClass} min-h-[140px] resize-y py-3`}
@@ -408,6 +410,17 @@ export function NewPostPage() {
                   placeholder="상세 주소를 입력하세요 (동, 호수 등)"
                   {...register('detail_address')}
                 />
+              </Field>
+
+              <Field className="mt-4" label="동네 이름 (목록 표시용)">
+                <div className="relative">
+                  <input
+                    className={`${inputClass} pr-10`}
+                    placeholder="예: 인동, 황상동"
+                    {...register('location', { required: true })}
+                  />
+                  <MapPin aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-[#64748b]" />
+                </div>
               </Field>
 
               <Field className="mt-4" label="입주 가능일">
