@@ -7,29 +7,35 @@ Google Stitch 또는 Figma AI에 각 화면별로 입력할 수 있는 프롬프
 모든 화면 프롬프트에 아래 디자인 시스템을 함께 적용한다.
 
 ```txt
-Create a modern, production-ready Korean web app UI for a SSAFY student handoff marketplace.
-Use a quiet, practical, trust-focused interface for repeated daily use, not a marketing landing page.
+Create a clean, modern, production-ready Korean web app UI for a SSAFY student handoff marketplace.
+Use a practical marketplace interface for repeated daily use: crisp spacing, clear hierarchy, high contrast, and restrained visual polish.
 The app helps SSAFY students hand off studio rooms, household items, and textbooks to other students.
 
 Use this exact color palette:
-- Platinum #e7ecef: softly muted silver-white shade, evoking sophistication, understated luxury, and serene modern interiors.
-- Dusk Blue #274c77: elegant blend of twilight blues, reminiscent of clear evening skies fading into the calm promise of nightfall.
-- Steel Blue #6096ba: balanced and cool, recalling ocean depths and resilient steel beams basking in soft blue daylight.
-- Icy Blue #a3cef1: frosty pale blue as fresh as morning ice, serene and pure, encouraging clarity and peaceful contemplation.
-- Grey Olive #8b8c89: rich olive undertone melded with grey, lending depth, versatility, and organic calm.
+- App Background #f8fafc: bright neutral canvas for a modern product interface.
+- Surface #ffffff: clean cards, panels, forms, and modal surfaces.
+- Ink #111827: primary text and strong headings.
+- Muted Slate #64748b: secondary text, metadata, placeholders, and helper copy.
+- Border #e2e8f0: subtle dividers, input borders, and card outlines.
+- Primary Blue #2563eb: primary actions, active navigation, and key interactive states.
+- Teal Accent #14b8a6: positive highlights, distance chips, and lightweight success states.
+- Amber Notice #f59e0b: calm caution or confirmation notices.
 
 Style requirements:
-- Use Dusk Blue for primary navigation, primary buttons, and important text.
-- Use Steel Blue for secondary actions, selected filters, and active states.
-- Use Icy Blue for soft highlights, badges, and distance information.
-- Use Platinum as the main page background.
-- Use Grey Olive for secondary text, dividers, and subdued metadata.
+- Use Primary Blue for primary navigation, primary buttons, and selected controls.
+- Use Teal Accent for distance information, positive chips, and helpful highlights.
+- Use Amber Notice only for calm caution or confirmation surfaces.
+- Use App Background as the main page background.
+- Use Surface for cards, forms, modals, popovers, and list rows.
+- Use Ink for primary text and Muted Slate for secondary text.
+- Use Border for dividers, input borders, and subtle card outlines.
 - Keep cards compact with 8px border radius or less.
+- Use soft shadows sparingly; prefer borders and whitespace over heavy elevation.
 - Avoid decorative gradient blobs, oversized hero sections, or marketing-style layouts.
 - Use clean Korean UI copy.
 - Desktop width should feel like a real web app dashboard, with responsive mobile behavior.
 - Use realistic image placeholders for rooms, desks, books, and household items.
-- Prioritize clarity, scanability, and trust.
+- Prioritize clarity, scanability, trust, and a contemporary SaaS marketplace feel.
 ```
 
 ## 1. 로그인 화면
@@ -41,7 +47,7 @@ Context:
 Users choose a mock SSAFY student account for the MVP instead of using real authentication.
 
 Layout:
-- Centered compact login panel on a Platinum #e7ecef background.
+- Centered compact login panel on an App Background #f8fafc page.
 - Top area with app name "싸피릴레이" and short subtitle "SSAFY 구미 생활 인수인계".
 - Three selectable user rows:
   - 구미 12기 김싸피
@@ -49,10 +55,10 @@ Layout:
   - 구미 12기 박싸피
 - Each user row should look like a clean list item, not a large marketing card.
 - Include a small user icon or avatar placeholder.
-- Primary action visual style should use Dusk Blue #274c77.
+- Primary action visual style should use Primary Blue #2563eb.
 
 Tone:
-Trustworthy, calm, simple, practical.
+Trustworthy, calm, modern, simple, practical.
 
 Do not include:
 - Social login buttons
@@ -89,14 +95,15 @@ Card content:
 - Title.
 - Price.
 - Location.
-- For room listings, show "교육장까지 약 850m" with Icy Blue #a3cef1 highlight.
+- For room listings, show "교육장까지 약 850m" with a Teal Accent #14b8a6 highlight.
 
 Visual direction:
-- Background Platinum #e7ecef.
-- Cards white or very light Platinum with subtle border.
-- Primary action "글쓰기" in Dusk Blue #274c77.
-- Selected filter in Steel Blue #6096ba.
-- Metadata in Grey Olive #8b8c89.
+- Background App Background #f8fafc.
+- Cards on Surface #ffffff with Border #e2e8f0 outlines and minimal shadow.
+- Primary action "글쓰기" in Primary Blue #2563eb.
+- Selected filter in Primary Blue #2563eb with white text.
+- Distance highlights and helpful chips in Teal Accent #14b8a6.
+- Metadata in Muted Slate #64748b.
 - Use compact 8px card radius.
 
 Do not include:
@@ -139,13 +146,13 @@ When category is "원룸 인수", show an additional room information section:
 - 포함 옵션 input with chips: 책상, 의자, 전자레인지.
 
 Visual direction:
-- Platinum #e7ecef page background.
-- Form surface white or near-white.
-- Section headings in Dusk Blue #274c77.
-- Address confirmation and distance area accented with Icy Blue #a3cef1.
-- Primary submit button "등록하기" in Dusk Blue #274c77.
-- Secondary button "주소 확인" in Steel Blue #6096ba.
-- Helper text and labels in Grey Olive #8b8c89.
+- App Background #f8fafc page background.
+- Form surface Surface #ffffff with Border #e2e8f0 outlines.
+- Section headings in Ink #111827.
+- Address confirmation and distance area accented with Teal Accent #14b8a6.
+- Primary submit button "등록하기" in Primary Blue #2563eb.
+- Secondary button "주소 확인" as an outlined or soft-filled Primary Blue action.
+- Helper text and labels in Muted Slate #64748b.
 
 Do not include:
 - Payment fields.
@@ -177,9 +184,9 @@ Layout:
 
 Visual direction:
 - Modal background white.
-- Primary button in Dusk Blue #274c77.
-- Secondary button with Platinum #e7ecef background and Grey Olive #8b8c89 text.
-- Use Icy Blue #a3cef1 for the info icon background.
+- Primary button in Primary Blue #2563eb.
+- Secondary button with App Background #f8fafc background, Border #e2e8f0 outline, and Muted Slate #64748b text.
+- Use Amber Notice #f59e0b for the info icon background or notice accent.
 
 Important:
 Do not use wording that implies legal verification, such as "검증 완료", "안전 매물", or "계약 가능 보장".
@@ -220,12 +227,12 @@ Actions:
 - If viewer is the author: status buttons "거래가능", "예약중", "완료".
 
 Visual direction:
-- Platinum #e7ecef background.
-- Detail content on a clean white surface.
-- Important headings and primary action in Dusk Blue #274c77.
-- Room information panel with Icy Blue #a3cef1 tint.
-- Secondary metadata in Grey Olive #8b8c89.
-- Status badge can use Steel Blue #6096ba.
+- App Background #f8fafc background.
+- Detail content on a clean Surface #ffffff area with subtle Border #e2e8f0 dividers.
+- Important headings in Ink #111827 and primary action in Primary Blue #2563eb.
+- Room information panel with a soft Teal Accent #14b8a6 tint and Amber Notice #f59e0b for caution copy.
+- Secondary metadata in Muted Slate #64748b.
+- Status badge can use Primary Blue #2563eb or Teal Accent #14b8a6 depending on state.
 
 Do not include:
 - Reviews.
@@ -260,11 +267,11 @@ Empty state:
 - Keep empty state simple, no large illustration.
 
 Visual direction:
-- Platinum #e7ecef page background.
-- Chat rows white with subtle border and 8px radius.
-- Listing status badge in Steel Blue #6096ba or Icy Blue #a3cef1 depending on state.
-- Names and titles in Dusk Blue #274c77.
-- Last message preview in Grey Olive #8b8c89.
+- App Background #f8fafc page background.
+- Chat rows Surface #ffffff with Border #e2e8f0 outline and 8px radius.
+- Listing status badge in Primary Blue #2563eb or Teal Accent #14b8a6 depending on state.
+- Names and titles in Ink #111827.
+- Last message preview in Muted Slate #64748b.
 
 Do not include:
 - Group chat.
@@ -294,15 +301,15 @@ Layout:
   - Send icon button.
 
 Message bubble style:
-- My messages aligned right with Dusk Blue #274c77 background and white text.
-- Other user's messages aligned left with Platinum #e7ecef or Icy Blue #a3cef1 background and dark text.
-- Time metadata in Grey Olive #8b8c89.
+- My messages aligned right with Primary Blue #2563eb background and white text.
+- Other user's messages aligned left with Surface #ffffff or a soft Teal Accent #14b8a6 tint and Ink #111827 text.
+- Time metadata in Muted Slate #64748b.
 
 Visual direction:
 - Practical messenger-style layout.
 - No excessive decoration.
 - Keep touch targets comfortable for mobile.
-- Use Steel Blue #6096ba for secondary highlights.
+- Use Teal Accent #14b8a6 for secondary highlights.
 
 Do not include:
 - Read receipts.
@@ -335,12 +342,14 @@ Mobile requirements:
 - Korean text must not overflow buttons, cards, badges, or form fields.
 
 Use the exact same palette:
-- Platinum #e7ecef
-- Dusk Blue #274c77
-- Steel Blue #6096ba
-- Icy Blue #a3cef1
-- Grey Olive #8b8c89
+- App Background #f8fafc
+- Surface #ffffff
+- Ink #111827
+- Muted Slate #64748b
+- Border #e2e8f0
+- Primary Blue #2563eb
+- Teal Accent #14b8a6
+- Amber Notice #f59e0b
 
-Keep the interface practical, calm, and trust-focused.
+Keep the interface practical, crisp, modern, and trust-focused.
 ```
-
