@@ -1,21 +1,35 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { ArrowLeftRight, Handshake, Lock, Mail, Repeat2, ShieldCheck, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { api, type User } from '../api';
+import { api } from '../api';
 import { setCurrentUser } from '../session';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { data = [], isLoading } = useQuery({
-    queryKey: ['mock-users'],
-    queryFn: async () => (await api.get<User[]>('/users/mock')).data,
-  });
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
-  const handleLogin = () => {
-    const mockUser = data[0] ?? { id: 'mock-user', nickname: '김싸피' };
-    setCurrentUser(mockUser);
-    navigate('/posts');
-  };
+  const { mutate: login, isPending } = useMutation({
+    mutationFn: async () => {
+      const form = new URLSearchParams();
+      form.append('username', email);
+      form.append('password', password);
+      const { data } = await api.post('/users/login', form);
+      return data;
+    },
+    onSuccess: async (data) => {
+      const { data: user } = await api.get('/users/me', {
+        headers: { Authorization: `Bearer ${data.access_token}` },
+      });
+      setCurrentUser(user, data.access_token);
+      navigate('/posts');
+    },
+    onError: () => {
+      setError('이메일 또는 비밀번호가 올바르지 않습니다.');
+    },
+  });
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-4 py-8 text-[#111827] md:py-16">
@@ -42,8 +56,10 @@ export function LoginPage() {
                   <Mail aria-hidden="true" className="size-6 shrink-0 text-[#64748b] md:hidden" />
                   <input
                     className="min-w-0 flex-1 border-0 bg-transparent p-0 text-lg outline-none md:text-base"
-                    defaultValue="ssafy@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     type="email"
+                    placeholder="이메일을 입력하세요"
                   />
                 </span>
               </label>
@@ -54,19 +70,25 @@ export function LoginPage() {
                   <Lock aria-hidden="true" className="size-6 shrink-0 text-[#64748b] md:hidden" />
                   <input
                     className="min-w-0 flex-1 border-0 bg-transparent p-0 text-lg tracking-[0.18em] outline-none md:text-base"
-                    defaultValue="ssafyrelay"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     type="password"
+                    placeholder="비밀번호를 입력하세요"
                   />
                 </span>
               </label>
 
+              {error && (
+                <p className="text-sm text-red-500">{error}</p>
+              )}
+
               <button
                 className="flex h-14 w-full items-center justify-center rounded-md bg-[#2563eb] text-lg font-bold text-white shadow-sm transition hover:bg-[#1d4ed8] focus:outline-none focus:ring-4 focus:ring-[#2563eb]/20 disabled:cursor-not-allowed disabled:bg-[#93c5fd] md:mt-1 md:h-12 md:text-base"
-                disabled={isLoading}
-                onClick={handleLogin}
+                disabled={isPending}
+                onClick={() => login()}
                 type="button"
               >
-                {isLoading ? '불러오는 중' : '로그인'}
+                {isPending ? '로그인 중...' : '로그인'}
               </button>
             </div>
 
@@ -99,21 +121,9 @@ export function LoginPage() {
 
         <section className="mt-8 flex flex-col items-center gap-4 text-center md:hidden">
           <div className="flex -space-x-2">
-            <img
-              alt=""
-              className="size-10 rounded-full border-2 border-[#f8fafc] object-cover"
-              src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
-            />
-            <img
-              alt=""
-              className="size-10 rounded-full border-2 border-[#f8fafc] object-cover"
-              src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
-            />
-            <img
-              alt=""
-              className="size-10 rounded-full border-2 border-[#f8fafc] object-cover"
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-            />
+            <img alt="" className="size-10 rounded-full border-2 border-[#f8fafc] object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" />
+            <img alt="" className="size-10 rounded-full border-2 border-[#f8fafc] object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80" />
+            <img alt="" className="size-10 rounded-full border-2 border-[#f8fafc] object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" />
           </div>
           <p className="text-base leading-relaxed text-[#64748b]">이미 2,400명 이상의 교육생이 함께하고 있습니다</p>
         </section>
