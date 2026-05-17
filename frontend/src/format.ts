@@ -26,3 +26,40 @@ export function statusLabel(status: string) {
   }[status] ?? status;
 }
 
+export function formatManwon(value: number | null | undefined) {
+  if (value == null) return '-';
+  return Math.round(value / 10000).toLocaleString('ko-KR');
+}
+
+export function formatRoomPriceLine(post: {
+  category: string;
+  price: number;
+  deposit?: number | null;
+  monthly_rent?: number | null;
+}) {
+  if (post.category === 'ROOM' && (post.deposit != null || post.monthly_rent != null)) {
+    return `보증금 ${formatManwon(post.deposit)} / 월 ${formatManwon(post.monthly_rent)}`;
+  }
+  return formatMoney(post.price);
+}
+
+export function formatPostDate(iso: string) {
+  const date = new Date(iso);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `등록일 ${year}.${month}.${day}`;
+}
+
+export function detailCategoryBadge(category: string) {
+  if (category === 'ROOM') return { label: '원룸', className: 'bg-[#dbeafe] text-[#0b55d9]' };
+  if (category === 'ITEM') return { label: '생활물품', className: 'bg-[#dbeafe] text-[#0b55d9]' };
+  return { label: '교재', className: 'bg-[#dbeafe] text-[#0b55d9]' };
+}
+
+export function statusBadgeClass(status: string) {
+  if (status === 'AVAILABLE') return 'bg-[#ccfbf1] text-[#0f766e]';
+  if (status === 'RESERVED') return 'bg-[#fef3c7] text-[#92400e]';
+  return 'bg-[#f1f5f9] text-[#64748b]';
+}
+

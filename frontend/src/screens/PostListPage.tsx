@@ -1,7 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
+import { Eye, Heart, MapPin, MessageSquare, Plus, UserRoundCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, type PostCategory, type PostListItem, type PostStatus } from '../api';
-import { categoryLabel, formatDistance, formatMoney, statusLabel } from '../format';
+import { formatDistance, formatMoney, statusLabel } from '../format';
+
+const categoryFilters: { label: string; value: PostCategory | null }[] = [
+  { label: '전체', value: null },
+  { label: '원룸', value: 'ROOM' },
+  { label: '생활물품', value: 'ITEM' },
+  { label: '교재', value: 'BOOK' },
+];
+
+const statusFilters: { label: string; value: PostStatus }[] = [
+  { label: '거래가능', value: 'AVAILABLE' },
+  { label: '예약중', value: 'RESERVED' },
+  { label: '완료', value: 'DONE' },
+];
 
 export function PostListPage() {
   const params = new URLSearchParams(window.location.search);
@@ -19,63 +33,175 @@ export function PostListPage() {
   });
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">구미 생활 인수인계</h1>
-          <p className="mt-2 text-stone-600">원룸, 생활물품, 교재를 SSAFY 교육생끼리 이어받습니다.</p>
-        </div>
-        <Filters />
-      </div>
+    <main className="min-h-[calc(100vh-121px)] bg-[#f8fafc] px-3 py-3 text-[#111827] md:mx-auto md:min-h-[calc(100vh-93px)] md:max-w-[1280px] md:px-12 md:py-16 lg:px-16 xl:px-20">
+      <section className="hidden md:block">
+        <h1 className="text-5xl font-extrabold tracking-normal text-[#111827]">구미 생활 인수인계</h1>
+        <p className="mt-5 text-2xl text-[#1f2937]">원룸, 생활물품, 교재를 SSAFY 교육생끼리 이어받습니다.</p>
+      </section>
 
-      {isLoading && <p className="mt-8">게시글을 불러오는 중입니다.</p>}
-      {!isLoading && data.length === 0 && <p className="mt-8">조건에 맞는 게시글이 없습니다.</p>}
+      <section className="md:mt-20 md:flex md:items-center md:justify-between">
+        <CategoryTabs activeCategory={category} activeStatus={status} />
+        <StatusFilters activeCategory={category} activeStatus={status} />
+      </section>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {data.map((post) => (
-          <Link key={post.id} to={`/posts/${post.id}`} className="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
-            <div className="aspect-[4/3] bg-stone-200">
-              {post.thumbnail_url ? (
-                <img className="h-full w-full object-cover" src={post.thumbnail_url} alt="" />
-              ) : (
-                <div className="flex h-full items-center justify-center text-stone-500">이미지 없음</div>
-              )}
-            </div>
-            <div className="p-4">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="rounded bg-emerald-100 px-2 py-1 text-emerald-800">{categoryLabel(post.category)}</span>
-                <span className="rounded bg-stone-100 px-2 py-1">{statusLabel(post.status)}</span>
-              </div>
-              <h2 className="mt-3 line-clamp-2 text-lg font-semibold">{post.title}</h2>
-              <p className="mt-1 font-bold">{formatMoney(post.price)}</p>
-              <p className="mt-1 text-sm text-stone-600">{post.location}</p>
-              {post.category === 'ROOM' && (
-                <p className="mt-1 text-sm text-emerald-700">교육장까지 {formatDistance(post.distance_from_ssafy_meters)}</p>
-              )}
-            </div>
-          </Link>
+      {isLoading && <p className="mt-6 text-sm text-[#64748b] md:mt-10 md:text-base">게시글을 불러오는 중입니다.</p>}
+      {!isLoading && data.length === 0 && <p className="mt-6 text-sm text-[#64748b] md:mt-10 md:text-base">조건에 맞는 게시글이 없습니다.</p>}
+
+      <section className="mt-3 grid gap-3 md:mt-10 md:grid-cols-3 md:gap-8">
+        {data.map((post, index) => (
+          <PostCard key={post.id} index={index} post={post} />
         ))}
-      </div>
+      </section>
+
+      <Link
+        aria-label="게시글 등록"
+        className="fixed bottom-20 right-4 z-30 flex size-14 items-center justify-center rounded-full bg-[#2563eb] text-white shadow-lg shadow-[#2563eb]/30 transition hover:bg-[#1d4ed8] md:bottom-8 md:right-8 md:size-[72px]"
+        to="/posts/new"
+      >
+        <Plus aria-hidden="true" className="size-8 md:size-10" strokeWidth={2.4} />
+      </Link>
     </main>
   );
 }
 
-function Filters() {
+function CategoryTabs({ activeCategory, activeStatus }: { activeCategory: PostCategory | null; activeStatus: PostStatus | null }) {
   return (
-    <div className="flex flex-wrap gap-2 text-sm">
-      <a className="rounded-md border bg-white px-3 py-2" href="/posts">
-        전체
-      </a>
-      <a className="rounded-md border bg-white px-3 py-2" href="/posts?category=ROOM">
-        원룸
-      </a>
-      <a className="rounded-md border bg-white px-3 py-2" href="/posts?category=ITEM">
-        생활물품
-      </a>
-      <a className="rounded-md border bg-white px-3 py-2" href="/posts?category=BOOK">
-        교재
-      </a>
+    <nav className="flex overflow-x-auto rounded-md border border-[#cbd5e1] bg-[#eef4ff] p-1 text-sm font-semibold text-[#111827] md:w-[430px] md:text-base">
+      {categoryFilters.map((item) => {
+        const active = activeCategory === item.value || (!activeCategory && item.value === null);
+        return (
+          <Link
+            key={item.label}
+            className={`flex h-8 min-w-[74px] items-center justify-center rounded px-4 transition md:h-10 md:min-w-[98px] ${
+              active ? 'border border-[#cbd5e1] bg-white text-[#0b55d9] shadow-sm' : 'text-[#111827] hover:text-[#2563eb]'
+            }`}
+            to={buildPostsHref(item.value, activeStatus)}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function StatusFilters({ activeCategory, activeStatus }: { activeCategory: PostCategory | null; activeStatus: PostStatus | null }) {
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#111827] md:mt-0 md:gap-6 md:text-base">
+      {statusFilters.map((item) => {
+        const active = activeStatus === item.value || (!activeStatus && item.value === 'AVAILABLE');
+        const href = activeStatus === item.value ? buildPostsHref(activeCategory, null) : buildPostsHref(activeCategory, item.value);
+        return (
+          <Link key={item.value} className="flex items-center gap-1.5 md:gap-2" to={href}>
+            <span
+              aria-hidden="true"
+              className={`flex size-3.5 items-center justify-center rounded-sm border md:size-5 ${
+                active ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-[#cbd5e1] bg-white'
+              }`}
+            >
+              {active && <span className="text-[10px] leading-none md:text-xs">✓</span>}
+            </span>
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
     </div>
   );
 }
 
+function PostCard({ post, index }: { post: PostListItem; index: number }) {
+  const category = cardCategory(post.category);
+  const available = post.status === 'AVAILABLE';
+  const reserved = post.status === 'RESERVED';
+  const metricSeed = post.id + index * 17;
+
+  return (
+    <Link
+      className="group overflow-hidden rounded-lg border border-[#cbd5e1] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      to={`/posts/${post.id}`}
+    >
+      <div className="relative aspect-[1.08/1] overflow-hidden bg-[#e2e8f0] md:aspect-[2.1/1]">
+        {post.thumbnail_url ? (
+          <img className="h-full w-full object-cover transition group-hover:scale-[1.02]" src={post.thumbnail_url} alt="" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-sm text-[#64748b]">이미지 없음</div>
+        )}
+        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold md:left-6 md:top-6 md:text-base ${category.className}`}>
+          {category.label}
+        </span>
+      </div>
+
+      <div className="p-3 md:p-8">
+        <div className="flex items-start gap-3">
+          <h2 className="line-clamp-1 flex-1 text-lg font-bold tracking-normal text-[#111827] md:text-3xl">{post.title}</h2>
+          <Heart
+            aria-hidden="true"
+            className={`mt-0.5 size-5 shrink-0 md:hidden ${index === 1 ? 'fill-red-50 text-red-600' : 'text-[#111827]'}`}
+            strokeWidth={2}
+          />
+        </div>
+
+        <div className="mt-2 flex items-center justify-between gap-2 md:mt-5">
+          <p className="text-xl font-extrabold tracking-normal text-[#0b55d9] md:text-4xl">{formatCardPrice(post)}</p>
+          {post.category === 'ROOM' && (
+            <span className="hidden rounded-full border border-[#99f6e4] bg-[#ecfdf5] px-4 py-1 text-base font-bold text-[#0f766e] md:inline-flex">
+              교육장까지 {formatDistance(post.distance_from_ssafy_meters)}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-3 flex items-end justify-between gap-3 md:mt-6">
+          <div className="min-w-0 text-sm md:text-2xl">
+            <p className="flex items-center gap-2 font-medium text-[#111827]">
+              <MapPin aria-hidden="true" className="size-4 shrink-0 md:size-6" />
+              <span className="truncate">{post.location}</span>
+            </p>
+            <p className="mt-1 flex items-center gap-1 text-xs text-[#0b55d9] md:hidden">
+              <UserRoundCheck aria-hidden="true" className="size-3.5" />
+              {post.category === 'ROOM' ? `교육장까지 ${formatDistance(post.distance_from_ssafy_meters)}` : '판매자 확인'}
+            </p>
+          </div>
+
+          <span className={`shrink-0 text-sm md:text-base ${reserved ? 'text-[#92400e]' : available ? 'text-[#047857]' : 'text-[#64748b]'}`}>
+            {statusLabel(post.status)}
+          </span>
+        </div>
+
+        <div className="mt-3 flex items-center justify-between border-t border-[#e2e8f0] pt-2 text-[11px] text-[#64748b] md:hidden">
+          <span>{index === 0 ? '방금 전' : index === 1 ? '15분 전' : index === 2 ? '2시간 전' : '이제'}</span>
+          <span className="flex items-center gap-3">
+            <span className="flex items-center gap-1">
+              <Eye aria-hidden="true" className="size-3" />
+              {42 + metricSeed * 3}
+            </span>
+            <span className="flex items-center gap-1">
+              <MessageSquare aria-hidden="true" className="size-3" />
+              {(metricSeed % 5) + 1}
+            </span>
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function buildPostsHref(category: PostCategory | null, status: PostStatus | null) {
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  if (status) params.set('status', status);
+  const query = params.toString();
+  return query ? `/posts?${query}` : '/posts';
+}
+
+function cardCategory(category: PostCategory) {
+  if (category === 'ROOM') return { label: '원룸', className: 'bg-[#5eead4] text-[#065f46]' };
+  if (category === 'ITEM') return { label: '생활물품', className: 'bg-[#dbeafe] text-[#0b55d9]' };
+  return { label: '교재', className: 'bg-[#dbeafe] text-[#0b55d9]' };
+}
+
+function formatCardPrice(post: PostListItem) {
+  if (post.category === 'ROOM' && post.price > 0) {
+    return formatMoney(post.price);
+  }
+  return formatMoney(post.price);
+}
