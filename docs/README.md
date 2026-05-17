@@ -45,6 +45,7 @@ SSAFY 교육생이 중도 취업, 퇴소, 지역 이동 시 원룸, 생활물품
 - [04-data-model.md](./04-data-model.md): DB 모델과 필드
 - [05-implementation-plan.md](./05-implementation-plan.md): 8시간 구현 계획
 - [06-ai-development-guide.md](./06-ai-development-guide.md): Codex/Cursor 작업 지침
+- [07-design-prompts.md](./07-design-prompts.md): Google Stitch/Figma AI 화면별 디자인 프롬프트
 
 ## 권장 기술 스택
 
