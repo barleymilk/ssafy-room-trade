@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Heart, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, type PostCategory, type PostListItem } from '../api';
+import { StatusStatePreset } from '../components/StatusState';
 import { getSavedPostIds, SAVED_POSTS_CHANGED, toggleSavedPost } from '../favorites';
 import {
   categoryLabel,
@@ -99,15 +100,12 @@ export function SavedPostsPage() {
       )}
 
       {userId && !isLoading && savedPosts.length === 0 && (
-        <div className="mt-8 rounded-lg border border-dashed border-[#cbd5e1] bg-white px-6 py-12 text-center md:mt-12 md:py-16">
-          <p className="text-base font-semibold text-[#111827] md:text-lg">아직 찜한 게시글이 없습니다.</p>
-          <p className="mt-2 text-sm text-[#64748b]">마음에 드는 게시글의 하트를 눌러 보관해 보세요.</p>
-          <Link
-            className="mt-6 inline-flex rounded-lg bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1d4ed8] md:px-6 md:py-3 md:text-base"
-            to="/posts"
-          >
-            게시글 둘러보기
-          </Link>
+        <div className="mt-8 md:mt-12">
+          {savedIds.length === 0 || !category ? (
+            <StatusStatePreset preset="noSaved" />
+          ) : (
+            <StatusStatePreset onAction={() => setCategory(null)} preset="noSearchResults" />
+          )}
         </div>
       )}
 

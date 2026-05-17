@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { StatusStatePreset } from '../components/StatusState';
 import { api, type ChatRoom, type PostStatus } from '../api';
 import { formatChatTime, statusBadgeClass, statusLabel } from '../format';
 
@@ -31,7 +32,9 @@ export function ChatListPage() {
 
       {isLoading && <p className="mt-6 text-sm text-[#64748b] md:mt-10 md:text-base">채팅방을 불러오는 중입니다.</p>}
       {!isLoading && data.length === 0 && (
-        <p className="mt-6 text-sm text-[#64748b] md:mt-10 md:text-base">아직 문의한 게시글이 없습니다.</p>
+        <div className="mt-6 md:mt-10">
+          <StatusStatePreset preset="noChats" />
+        </div>
       )}
 
       <ul className="mt-4 space-y-3 md:mt-8 md:space-y-4">

@@ -25,6 +25,9 @@ class PostListRead(BaseModel):
     distance_from_ssafy_meters: int | None = None
     author: UserRead
     created_at: datetime
+    updated_at: datetime
+    deposit: int | None = None
+    monthly_rent: int | None = None
 
     model_config = {"from_attributes": True}
 
@@ -51,6 +54,7 @@ class PostDetailRead(BaseModel):
     images: list[PostImageRead]
     author: UserRead
     created_at: datetime
+    updated_at: datetime
 
     model_config = {"from_attributes": True}
 

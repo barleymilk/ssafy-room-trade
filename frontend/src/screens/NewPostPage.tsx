@@ -20,6 +20,7 @@ import type { InputHTMLAttributes, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import { StatusStatePreset } from '../components/StatusState';
 import { api, type GeocodeResult, type PostCategory } from '../api';
 import { formatDistance } from '../format';
 
@@ -82,6 +83,7 @@ export function NewPostPage() {
   const [showConsent, setShowConsent] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [imageUploadError, setImageUploadError] = useState(false);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
@@ -137,7 +139,14 @@ export function NewPostPage() {
     },
     onSuccess: ({ id }) => navigate(`/posts/${id}`),
     onError: (error) => {
-      setSubmitError(readApiErrorMessage(error));
+      const message = readApiErrorMessage(error);
+      if (/이미지|image|upload|파일/i.test(message)) {
+        setImageUploadError(true);
+        setSubmitError(null);
+        return;
+      }
+      setImageUploadError(false);
+      setSubmitError(message);
     },
   });
 
@@ -152,6 +161,7 @@ export function NewPostPage() {
   const onValidSubmit = (values: FormValues) => {
     setFormError(null);
     setSubmitError(null);
+    setImageUploadError(false);
     submit(values);
   };
 
@@ -531,8 +541,22 @@ export function NewPostPage() {
           type="file"
         />
 
+        {imageUploadError && (
+          <StatusStatePreset
+            className="mt-4"
+            compact
+            onAction={() => {
+              setImageUploadError(false);
+              openImagePicker();
+            }}
+            preset="imageUploadFailed"
+          />
+        )}
+
         {formError && <p className="mt-4 text-sm text-red-600">{formError}</p>}
-        {submitError && <p className="mt-4 text-sm text-red-600">{submitError}</p>}
+        {submitError && !imageUploadError && (
+          <p className="mt-4 text-sm text-red-600">{submitError}</p>
+        )}
 
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e2e8f0] bg-[#f8fafc]/95 px-4 py-3 backdrop-blur md:static md:mt-8 md:border-0 md:bg-transparent md:p-0">
           <button
@@ -875,7 +899,14 @@ function AddressConfirmModal({
           </label>
 
           {loading && <p className="mt-4 text-sm text-[#64748b]">주소를 확인하는 중입니다.</p>}
-          {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+          {error && !loading && (
+            <StatusStatePreset
+              className="mt-4"
+              compact
+              onAction={onSearch}
+              preset="addressLookupFailed"
+            />
+          )}
 
           {geocode && display && !loading && (
             <div className="mt-4 rounded-lg border border-[#e2e8f0] bg-[#f1f5f9] p-4">
