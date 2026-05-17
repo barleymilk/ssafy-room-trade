@@ -1,15 +1,15 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
 
 
 class UserCreate(BaseModel):
-    email: str
-    nickname: str
-    password: str
+    email: EmailStr
+    nickname: str = Field(min_length=2, max_length=20)
+    password: str = Field(min_length=8, max_length=64)
 
 
 class UserRead(BaseModel):
     id: str
-    email: str
+    email: EmailStr
     nickname: str
 
     model_config = {"from_attributes": True}

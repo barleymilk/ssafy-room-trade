@@ -12,6 +12,27 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    // 토큰 만료/위조로 인한 401 → 세션 정리 후 로그인 페이지로
+    // 단, /users/login 요청 자체의 401(잘못된 비밀번호)은 LoginPage가 처리해야 하므로 제외
+    const status = err?.response?.status;
+    const url: string | undefined = err?.config?.url;
+    const isLoginRequest = url?.endsWith('/users/login');
+
+    if (status === 401 && !isLoginRequest) {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('currentUserId');
+      localStorage.removeItem('currentUserNickname');
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(err);
+  },
+);
+
 export type User = {
   id: string;
   email: string;
@@ -75,4 +96,3 @@ export type GeocodeResult = {
   longitude: number;
   distance_from_ssafy_meters: number;
 };
-

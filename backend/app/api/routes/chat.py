@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.api.routes.posts import require_user
+from app.api.routes.users import get_current_user
 from app.core.database import get_db
 from app.models.chat import ChatRoom, Message
 from app.models.post import Post
@@ -23,14 +23,13 @@ router = APIRouter()
 @router.post("", response_model=ChatRoomRead)
 def create_chat_room(
     payload: ChatRoomCreate,
-    x_user_id: str | None = Header(default=None),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> ChatRoom:
-    user = require_user(db, x_user_id)
     post = db.get(Post, payload.post_id)
     if not post:
         raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
-    if post.author_id == user.id:
+    if post.author_id == current_user.id:
         raise HTTPException(status_code=400, detail="내 게시글에는 문의할 수 없습니다.")
 
     room = (
@@ -38,14 +37,14 @@ def create_chat_room(
         .filter(
             ChatRoom.post_id == post.id,
             ChatRoom.seller_id == post.author_id,
-            ChatRoom.buyer_id == user.id,
+            ChatRoom.buyer_id == current_user.id,
         )
         .first()
     )
     if room:
         return room
 
-    room = ChatRoom(post_id=post.id, seller_id=post.author_id, buyer_id=user.id)
+    room = ChatRoom(post_id=post.id, seller_id=post.author_id, buyer_id=current_user.id)
     db.add(room)
     db.commit()
     db.refresh(room)
@@ -54,21 +53,20 @@ def create_chat_room(
 
 @router.get("", response_model=list[ChatRoomListRead])
 def list_chat_rooms(
-    x_user_id: str | None = Header(default=None),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[ChatRoomListRead]:
-    user = require_user(db, x_user_id)
     rooms = (
         db.query(ChatRoom)
         .options(joinedload(ChatRoom.post).joinedload(Post.images), joinedload(ChatRoom.messages))
-        .filter(or_(ChatRoom.seller_id == user.id, ChatRoom.buyer_id == user.id))
+        .filter(or_(ChatRoom.seller_id == current_user.id, ChatRoom.buyer_id == current_user.id))
         .order_by(ChatRoom.updated_at.desc())
         .all()
     )
 
     result: list[ChatRoomListRead] = []
     for room in rooms:
-        other_id = room.buyer_id if room.seller_id == user.id else room.seller_id
+        other_id = room.buyer_id if room.seller_id == current_user.id else room.seller_id
         other_user = db.get(User, other_id)
         last = room.messages[-1] if room.messages else None
         result.append(
@@ -90,12 +88,11 @@ def list_chat_rooms(
 @router.get("/{room_id}/messages", response_model=list[MessageRead])
 def list_messages(
     room_id: int,
-    x_user_id: str | None = Header(default=None),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[Message]:
-    user = require_user(db, x_user_id)
     room = db.get(ChatRoom, room_id)
-    _ensure_participant(room, user.id)
+    _ensure_participant(room, current_user.id)
     return db.query(Message).filter(Message.chat_room_id == room_id).order_by(Message.created_at).all()
 
 
@@ -103,14 +100,13 @@ def list_messages(
 def create_message(
     room_id: int,
     payload: MessageCreate,
-    x_user_id: str | None = Header(default=None),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Message:
-    user = require_user(db, x_user_id)
     room = db.get(ChatRoom, room_id)
-    _ensure_participant(room, user.id)
+    _ensure_participant(room, current_user.id)
 
-    message = Message(chat_room_id=room_id, sender_id=user.id, content=payload.content.strip())
+    message = Message(chat_room_id=room_id, sender_id=current_user.id, content=payload.content.strip())
     db.add(message)
     db.commit()
     db.refresh(message)
@@ -122,4 +118,3 @@ def _ensure_participant(room: ChatRoom | None, user_id: str) -> None:
         raise HTTPException(status_code=404, detail="채팅방을 찾을 수 없습니다.")
     if user_id not in {room.seller_id, room.buyer_id}:
         raise HTTPException(status_code=403, detail="채팅방 참여자만 접근할 수 있습니다.")
-

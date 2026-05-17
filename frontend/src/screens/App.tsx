@@ -1,12 +1,15 @@
+import type { ReactElement } from 'react';
 import { Bell, CircleUserRound, Heart, Home, MessageSquareText, Search, User } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate, useRoutes } from 'react-router-dom';
-import { getCurrentUserNickname } from '../session';
+import { getCurrentUserNickname, isLoggedIn } from '../session';
 import { ChatListPage } from './ChatListPage';
 import { ChatRoomPage } from './ChatRoomPage';
 import { LoginPage } from './LoginPage';
 import { NewPostPage } from './NewPostPage';
 import { PostDetailPage } from './PostDetailPage';
 import { PostListPage } from './PostListPage';
+import { ProfilePage } from './ProfilePage';
+import { RegisterPage } from './RegisterPage';
 import { SavedPostsPage } from './SavedPostsPage';
 
 function NotFoundPage() {
@@ -20,6 +23,23 @@ function NotFoundPage() {
   );
 }
 
+/** 로그인된 사용자만 접근 가능. 비로그인이면 /login으로 보내고 원래 가려던 곳을 state로 전달. */
+function AuthGuard({ children }: { children: ReactElement }) {
+  const location = useLocation();
+  if (!isLoggedIn()) {
+    return <Navigate replace state={{ from: location.pathname + location.search }} to="/login" />;
+  }
+  return children;
+}
+
+/** 비로그인 사용자만 접근 가능. 이미 로그인됐으면 /posts로. */
+function GuestGuard({ children }: { children: ReactElement }) {
+  if (isLoggedIn()) {
+    return <Navigate replace to="/posts" />;
+  }
+  return children;
+}
+
 export function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,19 +47,28 @@ export function App() {
   const isPostDetail = /^\/posts\/\d+$/.test(location.pathname);
   const isChatRoom = /^\/chats\/\d+$/.test(location.pathname);
   const hideAppChrome =
-    location.pathname === '/login' || location.pathname === '/posts/new' || isPostDetail || isChatRoom;
+    location.pathname === '/login' ||
+    location.pathname === '/register' ||
+    location.pathname === '/posts/new' ||
+    isPostDetail ||
+    isChatRoom;
   const showBottomNav =
-    location.pathname === '/posts' || location.pathname === '/chats' || location.pathname === '/saved';
+    location.pathname === '/posts' ||
+    location.pathname === '/chats' ||
+    location.pathname === '/saved' ||
+    location.pathname === '/profile';
 
   const page = useRoutes([
     { index: true, element: <Navigate replace to="/posts" /> },
-    { path: 'login', element: <LoginPage /> },
-    { path: 'posts', element: <PostListPage /> },
-    { path: 'posts/new', element: <NewPostPage /> },
-    { path: 'posts/:postId', element: <PostDetailPage /> },
-    { path: 'saved', element: <SavedPostsPage /> },
-    { path: 'chats', element: <ChatListPage /> },
-    { path: 'chats/:roomId', element: <ChatRoomPage /> },
+    { path: 'login', element: <GuestGuard><LoginPage /></GuestGuard> },
+    { path: 'register', element: <GuestGuard><RegisterPage /></GuestGuard> },
+    { path: 'posts', element: <AuthGuard><PostListPage /></AuthGuard> },
+    { path: 'posts/new', element: <AuthGuard><NewPostPage /></AuthGuard> },
+    { path: 'posts/:postId', element: <AuthGuard><PostDetailPage /></AuthGuard> },
+    { path: 'saved', element: <AuthGuard><SavedPostsPage /></AuthGuard> },
+    { path: 'chats', element: <AuthGuard><ChatListPage /></AuthGuard> },
+    { path: 'chats/:roomId', element: <AuthGuard><ChatRoomPage /></AuthGuard> },
+    { path: 'profile', element: <AuthGuard><ProfilePage /></AuthGuard> },
     { path: '*', element: <NotFoundPage /> },
   ]);
 
@@ -48,7 +77,7 @@ export function App() {
       {!hideAppChrome && (
         <AppHeader
           nickname={nickname}
-          onProfileClick={() => navigate('/login')}
+          onProfileClick={() => navigate('/profile')}
           pageTitle={location.pathname === '/saved' ? '찜한 글' : undefined}
           pathname={location.pathname}
         />
@@ -93,7 +122,7 @@ function AppHeader({
               </Link>
             ))}
             <button
-              className={headerNavLinkClass(pathname === '/login')}
+              className={headerNavLinkClass(pathname === '/profile')}
               onClick={onProfileClick}
               type="button"
             >
@@ -160,7 +189,7 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
     { label: '홈', to: '/posts', icon: Home, active: pathname === '/posts' },
     { label: '채팅', to: '/chats', icon: MessageSquareText, active: pathname === '/chats' },
     { label: '찜', to: '/saved', icon: Heart, active: pathname === '/saved' },
-    { label: '내 정보', to: '/login', icon: User, active: pathname === '/login' },
+    { label: '내 정보', to: '/profile', icon: User, active: pathname === '/profile' },
   ];
 
   return (
