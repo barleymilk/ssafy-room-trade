@@ -1,25 +1,75 @@
 import { Bell, CircleUserRound, Heart, Home, MessageSquareText, Search, User } from 'lucide-react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useRoutes } from 'react-router-dom';
 import { getCurrentUserNickname } from '../session';
+import { ChatListPage } from './ChatListPage';
+import { ChatRoomPage } from './ChatRoomPage';
+import { LoginPage } from './LoginPage';
+import { NewPostPage } from './NewPostPage';
+import { PostDetailPage } from './PostDetailPage';
+import { PostListPage } from './PostListPage';
+import { SavedPostsPage } from './SavedPostsPage';
+
+function NotFoundPage() {
+  return (
+    <main className="mx-auto max-w-3xl p-6">
+      <p className="text-lg font-semibold">페이지를 찾을 수 없습니다.</p>
+      <Link className="text-[#2563eb] underline" to="/posts">
+        목록으로 돌아가기
+      </Link>
+    </main>
+  );
+}
 
 export function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const nickname = getCurrentUserNickname();
   const isPostDetail = /^\/posts\/\d+$/.test(location.pathname);
-  const hideAppChrome = location.pathname === '/login' || location.pathname === '/posts/new' || isPostDetail;
-  const showBottomNav = location.pathname === '/posts' || location.pathname === '/chats';
+  const isChatRoom = /^\/chats\/\d+$/.test(location.pathname);
+  const hideAppChrome =
+    location.pathname === '/login' || location.pathname === '/posts/new' || isPostDetail || isChatRoom;
+  const showBottomNav =
+    location.pathname === '/posts' || location.pathname === '/chats' || location.pathname === '/saved';
+
+  const page = useRoutes([
+    { index: true, element: <Navigate replace to="/posts" /> },
+    { path: 'login', element: <LoginPage /> },
+    { path: 'posts', element: <PostListPage /> },
+    { path: 'posts/new', element: <NewPostPage /> },
+    { path: 'posts/:postId', element: <PostDetailPage /> },
+    { path: 'saved', element: <SavedPostsPage /> },
+    { path: 'chats', element: <ChatListPage /> },
+    { path: 'chats/:roomId', element: <ChatRoomPage /> },
+    { path: '*', element: <NotFoundPage /> },
+  ]);
 
   return (
     <div className={showBottomNav ? 'bg-[#f8fafc] pb-20 sm:pb-0' : undefined}>
-      {!hideAppChrome && <AppHeader nickname={nickname} onProfileClick={() => navigate('/login')} />}
-      <Outlet />
+      {!hideAppChrome && (
+        <AppHeader
+          nickname={nickname}
+          onProfileClick={() => navigate('/login')}
+          pageTitle={location.pathname === '/saved' ? '찜한 글' : undefined}
+          pathname={location.pathname}
+        />
+      )}
+      {page}
       {showBottomNav && <MobileBottomNav pathname={location.pathname} />}
     </div>
   );
 }
 
-function AppHeader({ nickname, onProfileClick }: { nickname: string | null; onProfileClick: () => void }) {
+function AppHeader({
+  nickname,
+  onProfileClick,
+  pageTitle,
+  pathname,
+}: {
+  nickname: string | null;
+  onProfileClick: () => void;
+  pageTitle?: string;
+  pathname: string;
+}) {
   return (
     <header className="border-b border-[#cbd5e1] bg-[#f8fafc]">
       <div className="mx-auto hidden min-h-[92px] max-w-[1280px] items-center justify-between md:flex md:px-12 lg:px-16 xl:px-20">
@@ -27,17 +77,26 @@ function AppHeader({ nickname, onProfileClick }: { nickname: string | null; onPr
           <Link to="/posts" className="text-3xl font-extrabold tracking-normal text-[#0b55d9]">
             싸피릴레이
           </Link>
-          <nav className="flex items-center gap-6 text-base font-medium text-[#111827]">
-            <Link className="font-bold text-[#0b55d9]" to="/posts">
-              홈
-            </Link>
-            <Link className="hover:text-[#2563eb]" to="/chats">
-              채팅
-            </Link>
-            <Link className="hover:text-[#2563eb]" to="/posts">
-              찜
-            </Link>
-            <button className="hover:text-[#2563eb]" onClick={onProfileClick} type="button">
+          <nav className="flex items-center gap-6 text-base font-medium">
+            {[
+              { label: '홈', to: '/posts', active: pathname === '/posts' },
+              { label: '채팅', to: '/chats', active: pathname === '/chats' || pathname.startsWith('/chats/') },
+              { label: '찜', to: '/saved', active: pathname === '/saved' },
+            ].map(({ label, to, active }) => (
+              <Link
+                key={label}
+                aria-current={active ? 'page' : undefined}
+                className={headerNavLinkClass(active)}
+                to={to}
+              >
+                {label}
+              </Link>
+            ))}
+            <button
+              className={headerNavLinkClass(pathname === '/login')}
+              onClick={onProfileClick}
+              type="button"
+            >
               내 정보
             </button>
           </nav>
@@ -61,8 +120,8 @@ function AppHeader({ nickname, onProfileClick }: { nickname: string | null; onPr
 
       <div className="bg-[#2563eb] px-3 pb-2 pt-2 md:hidden">
         <div className="flex items-center justify-between text-white">
-          <Link to="/posts" className="text-lg font-bold">
-            SSAFY Relay
+          <Link className="text-lg font-bold" to={pageTitle ? '/saved' : '/posts'}>
+            {pageTitle ?? 'SSAFY Relay'}
           </Link>
           <div className="flex items-center gap-4">
             <Bell aria-hidden="true" className="size-5" />
@@ -90,12 +149,18 @@ function AppHeader({ nickname, onProfileClick }: { nickname: string | null; onPr
   );
 }
 
+function headerNavLinkClass(active: boolean) {
+  return active
+    ? 'font-bold text-[#0b55d9]'
+    : 'font-medium text-[#111827] transition hover:text-[#2563eb]';
+}
+
 function MobileBottomNav({ pathname }: { pathname: string }) {
   const items = [
     { label: '홈', to: '/posts', icon: Home, active: pathname === '/posts' },
     { label: '채팅', to: '/chats', icon: MessageSquareText, active: pathname === '/chats' },
-    { label: '찜', to: '/posts', icon: Heart, active: false },
-    { label: '내 정보', to: '/login', icon: User, active: false },
+    { label: '찜', to: '/saved', icon: Heart, active: pathname === '/saved' },
+    { label: '내 정보', to: '/login', icon: User, active: pathname === '/login' },
   ];
 
   return (

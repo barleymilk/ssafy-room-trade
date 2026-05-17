@@ -625,6 +625,9 @@ function CategoryTabs({
 
 function readApiErrorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return '서버에 연결할 수 없습니다. 백엔드가 실행 중인지 확인해 주세요. (docker compose up)';
+    }
     const detail = error.response?.data?.detail;
     if (typeof detail === 'string') return detail;
     if (Array.isArray(detail)) {
@@ -632,6 +635,9 @@ function readApiErrorMessage(error: unknown) {
     }
     if (error.response?.status === 401) {
       return '로그인이 필요합니다. 먼저 로그인해 주세요.';
+    }
+    if (error.response?.status === 502) {
+      return '지도 API 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.';
     }
   }
   return '등록에 실패했습니다. 입력값과 서버 설정을 확인하세요.';
