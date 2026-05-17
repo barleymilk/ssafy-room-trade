@@ -47,10 +47,10 @@ AI 개발 도구는 아래 문서를 우선순위대로 읽고 작업한다.
 백엔드:
 
 - Express
-- Prisma
-- SQLite 또는 PostgreSQL
-- 이미지 업로드는 Multer
-- 업로드 파일은 `/uploads`로 정적 제공
+- SQLAlchemy + Alembic
+- MySQL
+- 이미지 업로드는 FastAPI multipart + Cloudinary SDK
+- DB에는 Cloudinary secure URL과 public_id만 저장
 
 지도:
 
@@ -69,7 +69,6 @@ NAVER_MAP_CLIENT_ID=""
 NAVER_MAP_CLIENT_SECRET=""
 SSAFY_GUMI_LAT=""
 SSAFY_GUMI_LNG=""
-UPLOAD_DIR="./uploads"
 ```
 
 주의:
@@ -188,4 +187,3 @@ calculateDistanceMeters(lat1, lng1, lat2, lng2)
 11. 메시지를 보낸다.
 12. 김싸피로 로그인해 채팅방에서 메시지를 확인한다.
 13. 김싸피가 게시글 상태를 `예약중`으로 바꾼다.
-

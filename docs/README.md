@@ -52,11 +52,12 @@ SSAFY 교육생이 중도 취업, 퇴소, 지역 이동 시 원룸, 생활물품
 
 - Frontend: React + Vite + React Router
 - Backend: Node.js + Express
-- DB: SQLite 또는 PostgreSQL
-- ORM: Prisma
-- Image Upload: Multer + local static file serving
+- DB: MySQL
+- ORM: SQLAlchemy + Alembic
+- Image Upload: Cloudinary
 - Map/Geocode: Kakao Maps API 또는 Naver Maps API
 - Styling: Tailwind CSS 또는 단순 CSS
 
 백엔드와 지도 API를 반드시 포함해야 하므로, 프론트 단독 localStorage 구현은 사용하지 않는다.
 
+현재 루트 프로젝트는 React, TypeScript, FastAPI, MySQL, Cloudinary, Kakao Local API, Docker Compose 기준으로 생성되어 있다.

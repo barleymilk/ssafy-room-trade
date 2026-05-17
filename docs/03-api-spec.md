@@ -67,7 +67,7 @@ status=AVAILABLE|RESERVED|DONE
     "price": 80000,
     "status": "AVAILABLE",
     "location": "구미시 진평동",
-    "thumbnailUrl": "/uploads/post_1_0.webp",
+    "thumbnailUrl": "https://res.cloudinary.com/.../image/upload/...",
     "distanceFromSsafyMeters": 850,
     "author": {
       "id": "user_1",
@@ -98,7 +98,7 @@ status=AVAILABLE|RESERVED|DONE
   "images": [
     {
       "id": "image_1",
-      "url": "/uploads/post_1_0.webp",
+      "url": "https://res.cloudinary.com/.../image/upload/...",
       "sortOrder": 0
     }
   ],
@@ -189,28 +189,9 @@ images=<file[]>
 
 ## Uploads
 
-### POST /uploads/images
+별도 이미지 업로드 API는 MVP에서 만들지 않는다.
 
-이미지만 먼저 업로드하는 방식을 선택할 경우 사용한다.
-
-요청:
-
-```txt
-multipart/form-data
-images=<file[]>
-```
-
-응답:
-
-```json
-{
-  "urls": [
-    "/uploads/20260517_abc.webp"
-  ]
-}
-```
-
-MVP에서는 이 API 대신 `POST /posts`에서 이미지까지 함께 처리해도 된다.
+이미지는 `POST /posts`의 `multipart/form-data` 요청에 포함하고, 백엔드가 Cloudinary에 업로드한 뒤 `post_images.url`, `post_images.public_id`를 저장한다.
 
 ## Geocode
 
@@ -292,7 +273,7 @@ address=경북 구미시 진평동 ...
     "post": {
       "id": "post_1",
       "title": "진평동 원룸 인수하실 분",
-      "thumbnailUrl": "/uploads/post_1_0.webp",
+      "thumbnailUrl": "https://res.cloudinary.com/.../image/upload/...",
       "status": "AVAILABLE"
     },
     "otherUser": {
@@ -348,4 +329,3 @@ address=경북 구미시 진평동 ...
   "createdAt": "2026-05-17T10:31:00.000Z"
 }
 ```
-

@@ -79,7 +79,8 @@ DONE
 | --- | --- | --- |
 | id | string | 이미지 ID |
 | postId | string | 게시글 ID |
-| url | string | 정적 파일 URL |
+| url | string | Cloudinary secure URL |
+| publicId | string | Cloudinary public_id |
 | sortOrder | integer | 표시 순서 |
 | createdAt | datetime | 생성일 |
 
@@ -124,93 +125,12 @@ DONE
 - content는 빈 문자열이면 안 된다.
 - MVP에서는 이미지 메시지, 읽음 처리, 삭제 기능을 구현하지 않는다.
 
-## Prisma 예시 스키마
+## 구현 위치
 
-아래는 구현 참고용 예시다. 실제 프로젝트 구조에 맞게 수정한다.
+현재 루트 프로젝트의 SQLAlchemy 모델은 아래 파일에 있다.
 
-```prisma
-enum PostCategory {
-  ROOM
-  ITEM
-  BOOK
-}
+- `backend/app/models/user.py`
+- `backend/app/models/post.py`
+- `backend/app/models/chat.py`
 
-enum PostStatus {
-  AVAILABLE
-  RESERVED
-  DONE
-}
-
-model User {
-  id        String   @id
-  nickname  String
-  createdAt DateTime @default(now())
-
-  posts     Post[]
-  sentMessages Message[]
-}
-
-model Post {
-  id        String       @id @default(cuid())
-  category  PostCategory
-  title     String
-  price     Int
-  status    PostStatus   @default(AVAILABLE)
-  location  String
-  description String
-
-  address   String?
-  detailAddress String?
-  latitude  Float?
-  longitude Float?
-  distanceFromSsafyMeters Int?
-  availableDate DateTime?
-  deposit Int?
-  monthlyRent Int?
-  maintenanceFee Int?
-  includedOptions Json?
-  landlordConsentChecked Boolean?
-
-  authorId String
-  author   User @relation(fields: [authorId], references: [id])
-
-  images   PostImage[]
-  chatRooms ChatRoom[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model PostImage {
-  id        String   @id @default(cuid())
-  postId    String
-  post      Post     @relation(fields: [postId], references: [id])
-  url       String
-  sortOrder Int
-  createdAt DateTime @default(now())
-}
-
-model ChatRoom {
-  id        String   @id @default(cuid())
-  postId    String
-  post      Post     @relation(fields: [postId], references: [id])
-  sellerId  String
-  buyerId   String
-  messages  Message[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([postId, sellerId, buyerId])
-}
-
-model Message {
-  id         String   @id @default(cuid())
-  chatRoomId String
-  chatRoom   ChatRoom @relation(fields: [chatRoomId], references: [id])
-  senderId   String
-  sender     User     @relation(fields: [senderId], references: [id])
-  content    String
-  createdAt  DateTime @default(now())
-}
-```
-
+마이그레이션 도구는 Alembic을 사용한다.

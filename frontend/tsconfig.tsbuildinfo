@@ -1,0 +1,1 @@
+{"root":["./src/api.ts","./src/format.ts","./src/main.tsx","./src/session.ts","./src/vite-env.d.ts","./src/screens/app.tsx","./src/screens/chatlistpage.tsx","./src/screens/chatroompage.tsx","./src/screens/loginpage.tsx","./src/screens/newpostpage.tsx","./src/screens/postdetailpage.tsx","./src/screens/postlistpage.tsx"],"version":"5.6.3"}
