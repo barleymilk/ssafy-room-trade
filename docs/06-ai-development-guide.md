@@ -119,11 +119,9 @@ calculateDistanceMeters(lat1, lng1, lat2, lng2)
 
 ## UI 문구
 
-서비스명 후보:
+서비스명:
 
-- 싸피패스
-- SSAFY Relay
-- 싸피릴레이
+- 들락날룸
 
 원룸 확인 모달 문구:
 
