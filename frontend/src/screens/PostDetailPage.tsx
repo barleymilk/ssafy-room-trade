@@ -9,7 +9,7 @@ import {
   MoreVertical,
   Share2,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, type PostDetail, type PostStatus } from '../api';
 import {
@@ -22,6 +22,7 @@ import {
   statusBadgeClass,
   statusLabel,
 } from '../format';
+import { isPostSaved, toggleSavedPost } from '../favorites';
 import { getCurrentUserId } from '../session';
 
 const PLACEHOLDER_IMAGES = [
@@ -43,6 +44,15 @@ export function PostDetailPage() {
     queryFn: async () => (await api.get<PostDetail>(`/posts/${postId}`)).data,
     enabled: Boolean(postId),
   });
+
+  useEffect(() => {
+    if (post) setLiked(isPostSaved(currentUserId, post.id));
+  }, [post, currentUserId]);
+
+  function handleToggleLike() {
+    if (!post) return;
+    setLiked(toggleSavedPost(currentUserId, post.id));
+  }
 
   const statusMutation = useMutation({
     mutationFn: async (status: PostStatus) => (await api.patch(`/posts/${postId}/status`, { status })).data,
@@ -187,7 +197,7 @@ export function PostDetailPage() {
                   className={`flex size-12 items-center justify-center rounded-lg border transition ${
                     liked ? 'border-[#2563eb] bg-[#eef4ff] text-[#2563eb]' : 'border-[#e2e8f0] bg-white text-[#111827]'
                   }`}
-                  onClick={() => setLiked((value) => !value)}
+                  onClick={handleToggleLike}
                   type="button"
                 >
                   <Heart aria-hidden="true" className={`size-5 ${liked ? 'fill-current' : ''}`} />
@@ -225,7 +235,7 @@ export function PostDetailPage() {
               className={`flex size-11 shrink-0 items-center justify-center rounded-lg border ${
                 liked ? 'border-[#2563eb] text-[#2563eb]' : 'border-[#e2e8f0] text-[#111827]'
               }`}
-              onClick={() => setLiked((value) => !value)}
+              onClick={handleToggleLike}
               type="button"
             >
               <Heart aria-hidden="true" className={`size-5 ${liked ? 'fill-current' : ''}`} />
