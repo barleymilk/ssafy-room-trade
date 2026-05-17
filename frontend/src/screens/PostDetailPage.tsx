@@ -26,6 +26,7 @@ import {
 import { isPostSaved, toggleSavedPost } from '../favorites';
 import { SUBPAGE_HEADER, SUBPAGE_HEADER_INNER } from '../layout';
 import { getCurrentUserId } from '../session';
+import { KakaoMap } from '../components/KakaoMap';
 
 const PLACEHOLDER_IMAGES = [
   'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80',
@@ -193,13 +194,8 @@ export function PostDetailPage() {
         {post.category === 'ROOM' && (
           <section className="mt-8 md:hidden">
             <h3 className="text-base font-bold">위치</h3>
-            <div className="relative mt-3 overflow-hidden rounded-lg border border-[#e2e8f0] bg-gradient-to-br from-[#dbeafe] to-[#e2e8f0]">
-              <div className="flex min-h-[160px] items-center justify-center">
-                <MapPin aria-hidden="true" className="size-10 text-[#64748b]" />
-              </div>
-              <span className="absolute bottom-3 left-3 rounded-md bg-white px-3 py-1.5 text-xs font-semibold shadow-sm">
-                {post.location} 인근
-              </span>
+            <div className="mt-3">
+              <KakaoMap address={post.location} label={`${post.location} 인근`} height={200} />
             </div>
           </section>
         )}
