@@ -25,6 +25,7 @@ import { api, type GeocodeResult, type PostCategory, type PostDetail } from '../
 import { formatDistance } from '../format';
 import { appendPostFormFields, MAX_POST_IMAGES, type PostFormValues } from '../postForm';
 import { FORM_PAGE_HEADER_INNER, MOBILE_STICKY_FOOTER, SUBPAGE_HEADER } from '../layout';
+import { MY_POSTS_PATH, POST_LIST_PATH, postDetailBackState } from '../postNavigation';
 import { getCurrentUserId } from '../session';
 
 const MAX_IMAGES = MAX_POST_IMAGES;
@@ -156,7 +157,11 @@ export function NewPostPage() {
     },
     onSuccess: (result) => {
       const id = 'id' in result ? result.id : editPostId;
-      navigate(id ? `/posts/${id}` : '/my-posts');
+      if (id) {
+        navigate(`/posts/${id}`, { replace: true, state: postDetailBackState(MY_POSTS_PATH) });
+      } else {
+        navigate(MY_POSTS_PATH, { replace: true });
+      }
     },
     onError: (error) => {
       const message = readApiErrorMessage(error, isEdit);
@@ -292,19 +297,13 @@ export function NewPostPage() {
           <button
             aria-label="뒤로 가기"
             className="flex size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-[#eef4ff]"
-            onClick={() => (isEdit ? navigate('/my-posts') : navigate(-1))}
+            onClick={() => navigate(isEdit ? MY_POSTS_PATH : POST_LIST_PATH)}
             type="button"
           >
             <ChevronLeft aria-hidden="true" className="size-6" />
           </button>
           <h1 className="text-lg font-bold md:text-xl">{isEdit ? '게시글 수정' : '게시글 등록'}</h1>
-          {!isEdit ? (
-            <button className="text-sm font-semibold text-[#64748b] transition hover:text-[#2563eb] md:text-base" type="button">
-              임시저장
-            </button>
-          ) : (
-            <span className="w-12" />
-          )}
+          <span className="w-12" />
         </div>
       </header>
 
@@ -410,17 +409,7 @@ export function NewPostPage() {
                   placeholder="상세 주소를 입력하세요 (동, 호수 등)"
                   {...register('detail_address')}
                 />
-              </Field>
-
-              <Field className="mt-4" label="동네 이름 (목록 표시용)">
-                <div className="relative">
-                  <input
-                    className={`${inputClass} pr-10`}
-                    placeholder="예: 인동, 황상동"
-                    {...register('location', { required: true })}
-                  />
-                  <MapPin aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-[#64748b]" />
-                </div>
+                <p className="mt-2 text-xs text-[#64748b]">입력한 주소가 게시글 목록·검색에 표시됩니다.</p>
               </Field>
 
               <Field className="mt-4" label="입주 가능일">
@@ -576,7 +565,7 @@ export function NewPostPage() {
                 </div>
                 <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[#64748b]">
                   <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  거래 희망 장소를 선택하면 신뢰도가 높아집니다.
+                  입력한 주소가 게시글 목록·검색에 표시됩니다.
                 </p>
                 <input
                   className={`${inputClass} mt-3`}
@@ -584,11 +573,6 @@ export function NewPostPage() {
                   {...register('detail_address')}
                 />
                 <input className="mt-3 w-full" type="date" {...register('available_date')} />
-                <input
-                  className={`${inputClass} mt-3`}
-                  placeholder="동네 이름 (목록 표시용)"
-                  {...register('location', { required: true })}
-                />
               </section>
 
               <FormCard className="mt-4" title="거래 조건">

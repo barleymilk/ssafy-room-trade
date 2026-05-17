@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, MoreVertical, X } from 'lucide-react';
+import { APP_NAME } from '../brand';
 import { useEffect } from 'react';
 
 type ImageDetailViewerProps = {
@@ -72,7 +73,7 @@ export function ImageDetailViewer({
             <X aria-hidden="true" className="size-6" />
           </button>
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold text-[#60a5fa] md:text-base">싸피릴레이</p>
+            <p className="truncate text-sm font-extrabold text-[#60a5fa] md:text-base">{APP_NAME}</p>
             <p className="truncate text-xs text-white/70 md:text-sm">이미지 상세보기</p>
           </div>
         </div>

@@ -6,12 +6,12 @@ import {
   Heart,
   LogOut,
   MessageSquareText,
-  Settings,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, type ChatRoom, type PostListItem, type User } from '../api';
-import { getSavedPostIds, SAVED_POSTS_CHANGED } from '../favorites';
+import { useFavorites } from '../favorites';
+import { APP_COPYRIGHT, APP_NAME } from '../brand';
 import { CARD_SURFACE, PAGE_DESKTOP_TITLE, PAGE_MAIN } from '../layout';
 import { clearCurrentUser, getCurrentUserId, getCurrentUserNickname } from '../session';
 
@@ -43,23 +43,8 @@ type MenuItem = {
 export function ProfilePage() {
   const navigate = useNavigate();
   const userId = getCurrentUserId();
-  const [toast, setToast] = useState<string | null>(null);
-  const [savedCount, setSavedCount] = useState(() => getSavedPostIds(userId).length);
-
-  useEffect(() => {
-    function syncSaved() {
-      setSavedCount(getSavedPostIds(userId).length);
-    }
-    syncSaved();
-    window.addEventListener(SAVED_POSTS_CHANGED, syncSaved);
-    return () => window.removeEventListener(SAVED_POSTS_CHANGED, syncSaved);
-  }, [userId]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2800);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
+  const { data: favorites = [] } = useFavorites(null, Boolean(userId));
+  const savedCount = favorites.length;
 
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['me', userId],
@@ -107,18 +92,10 @@ export function ProfilePage() {
     navigate('/login', { replace: true });
   }
 
-  const activityItems: MenuItem[] = [
+  const menuItems: MenuItem[] = [
     { label: '내 게시글 관리', to: '/my-posts', icon: FileText },
     { label: '찜한 글', to: '/saved', icon: Heart },
     { label: '채팅', to: '/chats', icon: MessageSquareText },
-  ];
-
-  const systemItems: MenuItem[] = [
-    {
-      label: '알림 설정',
-      icon: Settings,
-      onClick: () => setToast('알림 설정은 준비 중입니다.'),
-    },
     { label: '로그아웃', icon: LogOut, danger: true, onClick: handleLogout },
   ];
 
@@ -133,7 +110,6 @@ export function ProfilePage() {
           displayName={displayName}
           email={email}
           loading={userLoading}
-          onEdit={() => setToast('프로필 수정은 준비 중입니다.')}
         />
       </section>
 
@@ -152,37 +128,17 @@ export function ProfilePage() {
       </section>
 
       <section className={`mt-3 md:mt-6 ${CARD_SURFACE}`}>
-        <div className="md:hidden">
-          <MenuGroup items={activityItems} title="활동 관리" />
-          <div className="border-t border-[#e2e8f0]" />
-          <MenuGroup items={systemItems} title="시스템" />
-        </div>
-
-        <ul className="hidden md:block">
-          {[...activityItems, ...systemItems].map((item, index, list) => (
-            <MenuRow key={item.label} item={item} showDivider={index < list.length - 1} />
-          ))}
-        </ul>
+        <MenuGroup items={menuItems} title="메뉴" />
       </section>
 
       <p className="mt-8 hidden text-center text-sm text-[#94a3b8] md:block">
-        버전 1.2.4 (SSAFY Gumi Campus)
+        버전 1.2.4 ({APP_NAME})
       </p>
       <footer className="mt-10 pb-2 text-center text-xs leading-relaxed text-[#94a3b8] md:hidden">
-        <p>싸피릴레이 v1.2.0</p>
-        <p>© 2024 SSAFY Relay. All rights reserved.</p>
+        <p>{APP_NAME} v1.2.0</p>
+        <p>{APP_COPYRIGHT}</p>
       </footer>
 
-      {toast && (
-        <div
-          className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 sm:bottom-6"
-          role="status"
-        >
-          <p className="max-w-sm rounded-lg bg-[#111827] px-4 py-3 text-center text-sm font-medium text-white shadow-lg">
-            {toast}
-          </p>
-        </div>
-      )}
     </main>
   );
 }
@@ -193,14 +149,12 @@ function ProfileSummaryCard({
   cohort,
   email,
   loading,
-  onEdit,
 }: {
   avatarUrl: string;
   displayName: string;
   cohort: string;
   email: string;
   loading: boolean;
-  onEdit: () => void;
 }) {
   return (
     <div className="flex flex-col items-center md:flex-row md:items-start md:gap-6">
@@ -224,13 +178,6 @@ function ProfileSummaryCard({
         </div>
         <p className="mt-1 text-sm text-[#64748b] md:hidden">{cohort}</p>
         <p className="mt-1 text-sm text-[#64748b] md:mt-2 md:text-base">{loading ? '…' : email}</p>
-        <button
-          className="mt-4 w-full rounded-lg bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] md:mt-5 md:w-auto md:min-w-[140px]"
-          onClick={onEdit}
-          type="button"
-        >
-          프로필 수정
-        </button>
       </div>
     </div>
   );

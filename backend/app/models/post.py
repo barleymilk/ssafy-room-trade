@@ -46,6 +46,7 @@ class Post(Base):
     author = relationship("User", back_populates="posts")
     images = relationship("PostImage", back_populates="post", cascade="all, delete-orphan", order_by="PostImage.sort_order")
     chat_rooms = relationship("ChatRoom", back_populates="post")
+    favorites = relationship("Favorite", back_populates="post", cascade="all, delete-orphan")
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

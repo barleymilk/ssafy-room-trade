@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { Eye, Heart, MapPin, MessageSquare, UserRoundCheck } from 'lucide-react';
-import { useMemo } from 'react';
+import { type MouseEvent, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useFavoriteIds, useToggleFavorite } from '../favorites';
+import { getCurrentUserId } from '../session';
 import { StatusStatePreset } from '../components/StatusState';
 import { api, type PostCategory, type PostListItem, type PostStatus } from '../api';
 import { formatDistance, formatMoney, statusLabel } from '../format';
 import { FabNewPost } from '../components/FabNewPost';
 import { CARD_GRID, PAGE_MAIN } from '../layout';
+import { POST_LIST_PATH, postDetailBackState } from '../postNavigation';
 import { buildPostsHref, getPostSearchKeyword } from '../postsQuery';
 
 const categoryFilters: { label: string; value: PostCategory | null }[] = [
@@ -66,7 +69,12 @@ function toggleStatusSelection(
 }
 
 export function PostListPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const currentUserId = getCurrentUserId();
+  const { data: favoriteIds = [] } = useFavoriteIds(Boolean(currentUserId));
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const toggleFavorite = useToggleFavorite();
   const category = (searchParams.get('category') as PostCategory | null) || null;
   const selectedStatuses = parseSelectedStatuses(searchParams);
   const isAllStatuses = selectedStatuses === null;
@@ -94,6 +102,16 @@ export function PostListPage() {
     const allowed = new Set(selectedStatuses);
     return fetchedPosts.filter((post) => allowed.has(post.status));
   }, [fetchedPosts, isAllStatuses, selectedStatuses]);
+
+  function handleToggleFavorite(event: MouseEvent, postId: number, saved: boolean) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!currentUserId) {
+      navigate('/login');
+      return;
+    }
+    toggleFavorite.mutate({ postId, saved });
+  }
 
   return (
     <main className={PAGE_MAIN}>
@@ -128,7 +146,13 @@ export function PostListPage() {
 
       <section className={CARD_GRID}>
         {data.map((post, index) => (
-          <PostCard key={post.id} index={index} post={post} />
+          <PostCard
+            key={post.id}
+            index={index}
+            onToggleFavorite={handleToggleFavorite}
+            post={post}
+            saved={favoriteSet.has(post.id)}
+          />
         ))}
       </section>
 
@@ -221,18 +245,27 @@ function StatusFilterCheckbox({
   );
 }
 
-function PostCard({ post, index }: { post: PostListItem; index: number }) {
+function PostCard({
+  post,
+  index,
+  saved,
+  onToggleFavorite,
+}: {
+  post: PostListItem;
+  index: number;
+  saved: boolean;
+  onToggleFavorite: (event: MouseEvent, postId: number, saved: boolean) => void;
+}) {
   const category = cardCategory(post.category);
   const available = post.status === 'AVAILABLE';
   const reserved = post.status === 'RESERVED';
   const metricSeed = post.id + index * 17;
+  const detailTo = `/posts/${post.id}`;
+  const detailState = postDetailBackState(POST_LIST_PATH);
 
   return (
-    <Link
-      className="group overflow-hidden rounded-lg border border-[#cbd5e1] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-      to={`/posts/${post.id}`}
-    >
-      <div className="relative aspect-[1.08/1] overflow-hidden bg-[#e2e8f0] md:aspect-[2.1/1]">
+    <article className="group overflow-hidden rounded-lg border border-[#cbd5e1] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <Link className="relative block aspect-[1.08/1] overflow-hidden bg-[#e2e8f0] md:aspect-[2.1/1]" state={detailState} to={detailTo}>
         {post.thumbnail_url ? (
           <img className="h-full w-full object-cover transition group-hover:scale-[1.02]" src={post.thumbnail_url} alt="" />
         ) : (
@@ -241,59 +274,70 @@ function PostCard({ post, index }: { post: PostListItem; index: number }) {
         <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold md:left-6 md:top-6 md:text-base ${category.className}`}>
           {category.label}
         </span>
-      </div>
+      </Link>
 
       <div className="p-3 md:p-8">
         <div className="flex items-start gap-3">
-          <h2 className="line-clamp-1 flex-1 text-lg font-bold tracking-normal text-[#111827] md:text-3xl">{post.title}</h2>
-          <Heart
-            aria-hidden="true"
-            className={`mt-0.5 size-5 shrink-0 md:hidden ${index === 1 ? 'fill-red-50 text-red-600' : 'text-[#111827]'}`}
-            strokeWidth={2}
-          />
+          <Link className="line-clamp-1 flex-1 text-lg font-bold tracking-normal text-[#111827] md:text-3xl" state={detailState} to={detailTo}>
+            {post.title}
+          </Link>
+          <button
+            aria-label={saved ? '찜 해제' : '찜하기'}
+            className="mt-0.5 shrink-0 rounded-md p-0.5 transition hover:bg-[#fef2f2] md:hidden"
+            onClick={(event) => onToggleFavorite(event, post.id, saved)}
+            type="button"
+          >
+            <Heart
+              aria-hidden="true"
+              className={`size-5 ${saved ? 'fill-red-50 text-red-600' : 'text-[#111827]'}`}
+              strokeWidth={2}
+            />
+          </button>
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-2 md:mt-5">
-          <p className="text-xl font-extrabold tracking-normal text-[#0b55d9] md:text-4xl">{formatCardPrice(post)}</p>
-          {post.category === 'ROOM' && (
-            <span className="hidden rounded-full border border-[#99f6e4] bg-[#ecfdf5] px-4 py-1 text-base font-bold text-[#0f766e] md:inline-flex">
-              교육장까지 {formatDistance(post.distance_from_ssafy_meters)}
-            </span>
-          )}
-        </div>
-
-        <div className="mt-3 flex items-end justify-between gap-3 md:mt-6">
-          <div className="min-w-0 text-sm md:text-2xl">
-            <p className="flex items-center gap-2 font-medium text-[#111827]">
-              <MapPin aria-hidden="true" className="size-4 shrink-0 md:size-6" />
-              <span className="truncate">{post.location}</span>
-            </p>
-            <p className="mt-1 flex items-center gap-1 text-xs text-[#0b55d9] md:hidden">
-              <UserRoundCheck aria-hidden="true" className="size-3.5" />
-              {post.category === 'ROOM' ? `교육장까지 ${formatDistance(post.distance_from_ssafy_meters)}` : '판매자 확인'}
-            </p>
+        <Link className="mt-2 block md:mt-5" state={detailState} to={detailTo}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xl font-extrabold tracking-normal text-[#0b55d9] md:text-4xl">{formatCardPrice(post)}</p>
+            {post.category === 'ROOM' && (
+              <span className="hidden rounded-full border border-[#99f6e4] bg-[#ecfdf5] px-4 py-1 text-base font-bold text-[#0f766e] md:inline-flex">
+                교육장까지 {formatDistance(post.distance_from_ssafy_meters)}
+              </span>
+            )}
           </div>
 
-          <span className={`shrink-0 text-sm md:text-base ${reserved ? 'text-[#92400e]' : available ? 'text-[#047857]' : 'text-[#64748b]'}`}>
-            {statusLabel(post.status)}
-          </span>
-        </div>
+          <div className="mt-3 flex items-end justify-between gap-3 md:mt-6">
+            <div className="min-w-0 text-sm md:text-2xl">
+              <p className="flex items-center gap-2 font-medium text-[#111827]">
+                <MapPin aria-hidden="true" className="size-4 shrink-0 md:size-6" />
+                <span className="truncate">{post.location}</span>
+              </p>
+              <p className="mt-1 flex items-center gap-1 text-xs text-[#0b55d9] md:hidden">
+                <UserRoundCheck aria-hidden="true" className="size-3.5" />
+                {post.category === 'ROOM' ? `교육장까지 ${formatDistance(post.distance_from_ssafy_meters)}` : '판매자 확인'}
+              </p>
+            </div>
 
-        <div className="mt-3 flex items-center justify-between border-t border-[#e2e8f0] pt-2 text-[11px] text-[#64748b] md:hidden">
-          <span>{index === 0 ? '방금 전' : index === 1 ? '15분 전' : index === 2 ? '2시간 전' : '이제'}</span>
-          <span className="flex items-center gap-3">
-            <span className="flex items-center gap-1">
-              <Eye aria-hidden="true" className="size-3" />
-              {42 + metricSeed * 3}
+            <span className={`shrink-0 text-sm md:text-base ${reserved ? 'text-[#92400e]' : available ? 'text-[#047857]' : 'text-[#64748b]'}`}>
+              {statusLabel(post.status)}
             </span>
-            <span className="flex items-center gap-1">
-              <MessageSquare aria-hidden="true" className="size-3" />
-              {(metricSeed % 5) + 1}
+          </div>
+
+          <div className="mt-3 flex items-center justify-between border-t border-[#e2e8f0] pt-2 text-[11px] text-[#64748b] md:hidden">
+            <span>{index === 0 ? '방금 전' : index === 1 ? '15분 전' : index === 2 ? '2시간 전' : '이제'}</span>
+            <span className="flex items-center gap-3">
+              <span className="flex items-center gap-1">
+                <Eye aria-hidden="true" className="size-3" />
+                {42 + metricSeed * 3}
+              </span>
+              <span className="flex items-center gap-1">
+                <MessageSquare aria-hidden="true" className="size-3" />
+                {(metricSeed % 5) + 1}
+              </span>
             </span>
-          </span>
-        </div>
+          </div>
+        </Link>
       </div>
-    </Link>
+    </article>
   );
 }
 

@@ -12,6 +12,7 @@ import {
 import { FabNewPost } from '../components/FabNewPost';
 import { StatusStatePreset } from '../components/StatusState';
 import { CARD_SURFACE, LIST_STACK, PAGE_DESKTOP_TITLE, PAGE_LEAD, PAGE_MAIN } from '../layout';
+import { MY_POSTS_PATH, postDetailBackState } from '../postNavigation';
 import { getCurrentUserId } from '../session';
 
 const statusFilters: { label: string; value: PostStatus | null }[] = [
@@ -215,7 +216,7 @@ function MyPostCard({
   return (
     <li className={CARD_SURFACE}>
       <div className="flex gap-3 p-3 md:gap-4 md:p-5">
-        <Link className="shrink-0" to={`/posts/${post.id}`}>
+        <Link className="shrink-0" state={postDetailBackState(MY_POSTS_PATH)} to={`/posts/${post.id}`}>
           <img
             alt=""
             className="size-20 rounded-lg object-cover bg-[#e2e8f0] md:size-28"
@@ -233,7 +234,11 @@ function MyPostCard({
             </span>
           </div>
 
-          <Link className="mt-1 block truncate text-sm font-bold text-[#111827] hover:text-[#2563eb] md:text-lg" to={`/posts/${post.id}`}>
+          <Link
+            className="mt-1 block truncate text-sm font-bold text-[#111827] hover:text-[#2563eb] md:text-lg"
+            state={postDetailBackState(MY_POSTS_PATH)}
+            to={`/posts/${post.id}`}
+          >
             {post.title}
           </Link>
 

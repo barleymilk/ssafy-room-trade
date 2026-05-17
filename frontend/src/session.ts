@@ -1,9 +1,11 @@
 import type { User } from './api';
+import { migrateLocalFavorites } from './favorites';
 
 export function setCurrentUser(user: User, token: string) {
   localStorage.setItem('accessToken', token);
   localStorage.setItem('currentUserId', user.id);
   localStorage.setItem('currentUserNickname', user.nickname);
+  void migrateLocalFavorites(user.id);
 }
 
 export function getCurrentUserId() {

@@ -4,6 +4,7 @@ import { AxiosError } from 'axios';
 import { ArrowLeftRight, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { APP_FOOTER_SLOGAN, APP_NAME, APP_SUBTITLE } from '../brand';
 import { setCurrentUser } from '../session';
 
 export function RegisterPage() {
@@ -81,15 +82,15 @@ export function RegisterPage() {
           <div className="flex size-20 items-center justify-center rounded-2xl bg-[#2563eb] shadow-sm">
             <ArrowLeftRight aria-hidden="true" className="size-10 text-white" strokeWidth={3} />
           </div>
-          <h1 className="mt-7 text-4xl font-extrabold tracking-normal text-[#111827]">싸피릴레이</h1>
-          <p className="mt-5 text-xl font-medium leading-relaxed text-[#1f2937]">SSAFY 학생을 위한 양도 마켓플레이스</p>
+          <h1 className="mt-7 text-4xl font-extrabold tracking-normal text-[#111827]">{APP_NAME}</h1>
+          <p className="mt-5 text-xl font-medium leading-relaxed text-[#1f2937]">{APP_SUBTITLE}</p>
         </section>
 
         <section className="mt-20 w-full overflow-hidden rounded-lg border border-[#cbd5e1] bg-white shadow-sm md:mt-0">
           <form className="px-7 py-7 sm:px-8 md:px-10 md:pb-10 md:pt-20" onSubmit={handleSubmit}>
             <div className="hidden text-center md:block">
               <h1 className="text-4xl font-extrabold tracking-normal text-[#1d4ed8]">회원가입</h1>
-              <p className="mt-5 text-lg font-medium leading-relaxed text-[#64748b]">SSAFY 학생을 위한 양도 마켓플레이스</p>
+              <p className="mt-5 text-lg font-medium leading-relaxed text-[#64748b]">{APP_SUBTITLE}</p>
             </div>
 
             <div className="space-y-7 md:mt-9 md:space-y-5">
@@ -194,7 +195,7 @@ export function RegisterPage() {
             <span className="flex size-10 items-center justify-center rounded-xl border border-[#cbd5e1] bg-white text-[#0f766e] shadow-sm">
               <ShieldCheck aria-hidden="true" className="size-5" />
             </span>
-            <span className="text-sm font-medium text-[#475569]">함께 나누는 성장의 가치, SSAFY릴레이</span>
+            <span className="text-sm font-medium text-[#475569]">{APP_FOOTER_SLOGAN}</span>
           </div>
         </section>
 
