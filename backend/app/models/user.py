@@ -11,6 +11,8 @@ class User(Base):
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     nickname: Mapped[str] = mapped_column(String(80), nullable=False)
+    email: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)  
+    password: Mapped[str] = mapped_column(String(255), nullable=False)            
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     posts = relationship("Post", back_populates="author")

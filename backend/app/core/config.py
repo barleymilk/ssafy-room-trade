@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     database_url: str = "mysql+pymysql://ssafy:ssafy@mysql:3306/ssafy_service"
     backend_cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    secret_key: str = "dev-secret-key"
+
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: str = ""
