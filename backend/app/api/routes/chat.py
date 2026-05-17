@@ -194,21 +194,21 @@ def list_messages(
     return db.query(Message).filter(Message.chat_room_id == room_id).order_by(Message.created_at).all()
 
 
-@router.post("/{room_id}/messages", response_model=MessageRead)
-def create_message(
-    room_id: int,
-    payload: MessageCreate,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-) -> Message:
-    room = db.get(ChatRoom, room_id)
-    _ensure_participant(room, current_user.id)
-
-    message = Message(chat_room_id=room_id, sender_id=current_user.id, content=payload.content.strip())
-    db.add(message)
-    db.commit()
-    db.refresh(message)
-    return message
+# @router.post("/{room_id}/messages", response_model=MessageRead)
+# def create_message(
+#     room_id: int,
+#     payload: MessageCreate,
+#     current_user: User = Depends(get_current_user),
+#     db: Session = Depends(get_db),
+# ) -> Message:
+#     room = db.get(ChatRoom, room_id)
+#     _ensure_participant(room, current_user.id)
+#
+#     message = Message(chat_room_id=room_id, sender_id=current_user.id, content=payload.content.strip())
+#     db.add(message)
+#     db.commit()
+#     db.refresh(message)
+#     return message
 
 
 def _ensure_participant(room: ChatRoom | None, user_id: str) -> None:
