@@ -182,15 +182,6 @@ export function PostDetailPage() {
           <h3 className="text-base font-bold">상세 설명</h3>
           <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#64748b]">{post.description}</p>
         </section>
-
-        {post.category === 'ROOM' && (
-          <section className="mt-8 md:hidden">
-            <h3 className="text-base font-bold">위치</h3>
-            <div className="mt-3">
-              <KakaoMap address={post.location} label={`${post.location} 인근`} height={200} />
-            </div>
-          </section>
-        )}
       </div>
 
       {!isAuthor && (
@@ -384,6 +375,15 @@ function RoomInfoCard({ post }: { post: PostDetail }) {
             ))}
           </div>
         </div>
+      )}
+
+      {post.category === 'ROOM' && (
+        <section className="mt-8">
+          <h3 className="text-base font-bold">위치</h3>
+          <div className="mt-3">
+            <KakaoMap address={post.location} label={`${post.location} 인근`} height={200} />
+          </div>
+        </section>
       )}
     </section>
   );
