@@ -33,5 +33,6 @@ URLs:
 ## Notes
 
 - `USE_MOCK_GEOCODE=true`이면 Kakao API 키 없이도 구미 주소 mock 좌표로 거리 계산을 테스트할 수 있습니다.
-- Cloudinary 환경 변수가 비어 있으면 이미지 업로드 API는 명확한 설정 오류를 반환합니다.
+- Cloudinary 환경 변수가 비어 있으면 로컬 개발용 placeholder 이미지 URL로 업로드됩니다. 실서비스에서는 Cloudinary 값을 설정하세요.
+- 게시글 이미지는 최대 5장까지 등록할 수 있습니다.
 - 상세 구현 범위는 `docs/` 문서를 기준으로 합니다.
