@@ -1,38 +1,232 @@
-# SSAFY Service
+# 들락날룸
 
-SSAFY 구미 교육생을 위한 원룸/생활물품/교재 인수인계 MVP입니다.
+SSAFY 구미 교육생을 위한 원룸, 생활물품, 교재 양도 마켓플레이스 MVP입니다. 교육생끼리 필요한 물건과 방 정보를 안전하게 이어받고, 게시글 등록부터 찜, 채팅, 내 게시글 관리까지 한 흐름으로 사용할 수 있도록 구성했습니다.
 
-## Stack
+## 주요 기능
 
-- Frontend: React, TypeScript, Vite, Tailwind CSS, React Query, React Hook Form
-- Backend: FastAPI, SQLAlchemy, Alembic, Pydantic
-- DB: MySQL
-- Image: Cloudinary
-- Map: Kakao Local API with mock fallback
-- Infra: Docker Compose
+- 이메일/비밀번호 기반 로그인 및 회원가입
+- MVP용 mock 계정 자동 생성
+- 게시글 목록 조회, 카테고리/상태/검색 필터
+- 원룸, 생활물품, 교재 게시글 등록
+- 게시글 이미지 최대 5장 업로드
+- 원룸 주소 확인 및 SSAFY 구미 교육장까지 거리 표시
+- 원룸 등록 전 집주인/관리자 확인 안내 모달
+- 게시글 상세, 이미지 상세 보기, 찜 등록/해제
+- 찜한 글 목록
+- 내 게시글 관리, 상태 변경, 수정, 삭제
+- 1:1 채팅방 목록 및 채팅 상세
+- 내 정보 화면, 로그아웃
+- 데스크톱/모바일 반응형 UI
 
-## Setup
+## 기술 스택
 
-```bash
-docker compose up --build
+**Frontend**
+
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- TanStack Query
+- React Hook Form
+- Axios
+- lucide-react
+
+**Backend**
+
+- FastAPI
+- SQLAlchemy
+- Alembic
+- Pydantic Settings
+- python-jose
+- passlib / bcrypt
+- python-multipart
+
+**Infra / External**
+
+- MySQL 8.4
+- Docker Compose
+- Cloudinary 이미지 업로드
+- Kakao Local API 주소 검색
+- mock geocode fallback
+
+## 프로젝트 구조
+
+```txt
+.
+├── backend
+│   ├── app
+│   │   ├── api/routes      # users, posts, favorites, geocode, chatrooms
+│   │   ├── core            # config, database
+│   │   ├── models          # SQLAlchemy models
+│   │   ├── schemas         # Pydantic schemas
+│   │   └── services        # image upload, geocode, distance
+│   └── alembic
+├── frontend
+│   └── src
+│       ├── components
+│       ├── screens         # page-level screens
+│       ├── api.ts
+│       ├── favorites.ts
+│       ├── postForm.ts
+│       └── session.ts
+└── docs
 ```
 
-Cloudinary나 Kakao API 키를 사용할 때는 `.env.example`을 복사해 값을 채웁니다.
+## 실행 방법
+
+### 1. 환경 변수 준비
 
 ```bash
 cp .env.example .env
 ```
 
-URLs:
+로컬 개발은 기본값만으로 실행할 수 있습니다. Kakao 또는 Cloudinary를 실제로 사용할 때만 아래 값을 채웁니다.
+
+```env
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+KAKAO_REST_API_KEY=
+USE_MOCK_GEOCODE=true
+```
+
+`USE_MOCK_GEOCODE=true`이면 Kakao API 키 없이도 주소 확인과 거리 계산 흐름을 테스트할 수 있습니다. Cloudinary 값이 없으면 로컬 개발용 placeholder 이미지 URL로 업로드 결과가 대체됩니다.
+
+### 2. Docker Compose 실행
+
+```bash
+docker compose up --build
+```
+
+접속 URL:
 
 - Frontend: http://localhost:5173
 - Backend: http://localhost:8000
 - API Docs: http://localhost:8000/docs
-- MySQL from host: localhost:3307
+- Health Check: http://localhost:8000/health
+- MySQL: `localhost:3307`
 
-## Notes
+### 3. 개별 실행
 
-- `USE_MOCK_GEOCODE=true`이면 Kakao API 키 없이도 구미 주소 mock 좌표로 거리 계산을 테스트할 수 있습니다.
-- Cloudinary 환경 변수가 비어 있으면 로컬 개발용 placeholder 이미지 URL로 업로드됩니다. 실서비스에서는 Cloudinary 값을 설정하세요.
-- 게시글 이미지는 최대 5장까지 등록할 수 있습니다.
-- 상세 구현 범위는 `docs/` 문서를 기준으로 합니다.
+Docker 대신 개별로 실행하려면 MySQL을 먼저 준비하고 `.env`의 `DATABASE_URL`을 로컬 환경에 맞게 설정합니다.
+
+Backend:
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+## 개발용 계정
+
+앱 진입 시 `/api/users/mock` 호출로 아래 계정이 DB에 생성됩니다.
+
+| 이메일 | 비밀번호 | 닉네임 |
+| --- | --- | --- |
+| `ssafy1@example.com` | `ssafyrelay` | 구미 12기 김싸피 |
+| `ssafy2@example.com` | `ssafyrelay` | 구미 13기 이싸피 |
+| `ssafy3@example.com` | `ssafyrelay` | 구미 12기 박싸피 |
+
+로그인 성공 시 JWT access token과 현재 사용자 정보가 브라우저 localStorage에 저장됩니다.
+
+## 주요 화면
+
+- `/login`: 로그인
+- `/register`: 회원가입
+- `/posts`: 게시글 목록
+- `/posts/new`: 게시글 등록
+- `/posts/:postId`: 게시글 상세
+- `/posts/:postId/edit`: 게시글 수정
+- `/saved`: 찜한 글
+- `/my-posts`: 내 게시글 관리
+- `/profile`: 내 정보
+- `/chats`: 채팅 목록
+- `/chats/:roomId`: 채팅 상세
+
+## API 요약
+
+**Users**
+
+- `POST /api/users/register`
+- `POST /api/users/login`
+- `GET /api/users/me`
+- `GET /api/users/mock`
+
+**Posts**
+
+- `GET /api/posts`
+- `GET /api/posts/mine`
+- `GET /api/posts/{post_id}`
+- `POST /api/posts`
+- `PATCH /api/posts/{post_id}`
+- `PATCH /api/posts/{post_id}/status`
+- `DELETE /api/posts/{post_id}`
+
+**Favorites**
+
+- `GET /api/favorites`
+- `GET /api/favorites/ids`
+- `GET /api/favorites/{post_id}`
+- `POST /api/favorites/{post_id}`
+- `DELETE /api/favorites/{post_id}`
+
+**Chatrooms**
+
+- `POST /api/chatrooms`
+- `GET /api/chatrooms`
+- `GET /api/chatrooms/{room_id}/messages`
+- `POST /api/chatrooms/{room_id}/messages`
+
+**Geocode**
+
+- `GET /api/geocode?address=...`
+
+## 유용한 명령어
+
+Frontend:
+
+```bash
+cd frontend
+npm run dev
+npm run build
+npm run lint
+```
+
+Backend:
+
+```bash
+cd backend
+uvicorn app.main:app --reload
+alembic revision --autogenerate -m "message"
+alembic upgrade head
+```
+
+Docker:
+
+```bash
+docker compose up --build
+docker compose down
+docker compose logs -f backend
+docker compose logs -f frontend
+```
+
+## 개발 메모
+
+- FastAPI 앱 시작 시 `Base.metadata.create_all()`이 실행되어 개발 환경에서 테이블이 자동 생성됩니다.
+- Alembic 마이그레이션 파일도 포함되어 있으므로 운영에 가까운 환경에서는 `alembic upgrade head` 흐름을 사용하는 것이 좋습니다.
+- 찜 기능은 서버 API 기반이며, 이전 localStorage 찜 데이터는 로그인 후 한 번 서버로 이전됩니다.
+- 게시글 상세 뒤로가기는 React Router `location.state.from`을 사용해 목록, 내 게시글, 채팅 등 진입 맥락으로 돌아가도록 설계되어 있습니다.
+- `docs/`에는 요구사항, 화면 흐름, API 스펙, 데이터 모델, 구현 계획, 디자인 프롬프트가 정리되어 있습니다.

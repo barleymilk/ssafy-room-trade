@@ -7,7 +7,7 @@ Google Stitch 또는 Figma AI에 각 화면별로 입력할 수 있는 프롬프
 모든 화면 프롬프트에 아래 디자인 시스템을 함께 적용한다.
 
 ```txt
-Create a clean, modern, production-ready Korean responsive web app UI for "싸피릴레이", a SSAFY student handoff marketplace.
+Create a clean, modern, production-ready Korean responsive web app UI for "들락날룸", a SSAFY student handoff marketplace.
 Use a practical marketplace interface for repeated daily use: crisp spacing, clear hierarchy, high contrast, restrained visual polish, and compact information density.
 The app helps SSAFY students hand off studio rooms, household items, and textbooks to other students.
 
@@ -48,14 +48,14 @@ Responsive behavior:
 ## 1. 로그인 화면
 
 ```txt
-Design the responsive login screen for "싸피릴레이", a Korean SSAFY student handoff marketplace.
+Design the responsive login screen for "들락날룸", a Korean SSAFY student handoff marketplace.
 
 Context:
 Users log in with MVP mock account data. Show email and password inputs already filled with mock values so the prototype feels ready to use.
 
 Layout:
 - Centered compact login panel on an App Background #f8fafc page.
-- Top area with app name "싸피릴레이" and short subtitle "SSAFY 학생을 위한 양도 마켓플레이스".
+- Top area with app name "들락날룸" and short subtitle "SSAFY 학생을 위한 양도 마켓플레이스".
 - Email input labeled "이메일" with value "ssafy@example.com".
 - Password input labeled "비밀번호" with masked mock value.
 - Primary button: "로그인".
@@ -83,7 +83,7 @@ Do not include:
 ## 2. 게시글 목록 화면
 
 ```txt
-Design the responsive post listing screen for "싸피릴레이", a Korean SSAFY student marketplace for handing off studio rooms, household items, and textbooks.
+Design the responsive post listing screen for "들락날룸", a Korean SSAFY student marketplace for handing off studio rooms, household items, and textbooks.
 
 Layout:
 - Top navigation bar with app name on the left.
@@ -135,7 +135,7 @@ Do not include:
 ## 3. 게시글 등록 화면
 
 ```txt
-Design the responsive post creation screen for "싸피릴레이".
+Design the responsive post creation screen for "들락날룸".
 
 Purpose:
 Users create a handoff listing for a studio room, household item, or textbook.
@@ -191,7 +191,7 @@ Do not include:
 ## 4. 원룸 등록 확인 모달
 
 ```txt
-Design a responsive confirmation modal for registering a studio room handoff listing in "싸피릴레이".
+Design a responsive confirmation modal for registering a studio room handoff listing in "들락날룸".
 
 Modal title:
 "원룸 인수 등록 전 확인이 필요해요."
@@ -226,7 +226,7 @@ Do not use wording that implies legal verification, such as "검증 완료", "�
 ## 5. 주소 확인 모달
 
 ```txt
-Design a responsive address confirmation modal for the room listing flow in "싸피릴레이".
+Design a responsive address confirmation modal for the room listing flow in "들락날룸".
 
 Purpose:
 Users confirm a room address and see the approximate distance to SSAFY 구미 교육장 before registering a room handoff listing.
@@ -262,7 +262,7 @@ Do not include:
 ## 6. 게시글 상세 화면
 
 ```txt
-Design the responsive post detail screen for "싸피릴레이".
+Design the responsive post detail screen for "들락날룸".
 
 Purpose:
 Users review listing details and either inquire via 1:1 chat or update status if they are the author.
@@ -320,7 +320,7 @@ Do not include:
 ## 7. 채팅방 목록 화면
 
 ```txt
-Design the responsive chat room list screen for "싸피릴레이".
+Design the responsive chat room list screen for "들락날룸".
 
 Purpose:
 Users see all 1:1 inquiry conversations related to handoff listings.
@@ -365,7 +365,7 @@ Do not include:
 ## 8. 채팅 상세 화면
 
 ```txt
-Design the responsive 1:1 chat detail screen for "싸피릴레이".
+Design the responsive 1:1 chat detail screen for "들락날룸".
 
 Purpose:
 Buyer and seller discuss a specific handoff listing.
@@ -412,7 +412,7 @@ Do not include:
 ## 9. 찜 목록 화면
 
 ```txt
-Design the responsive saved listings screen for "싸피릴레이".
+Design the responsive saved listings screen for "들락날룸".
 
 Purpose:
 Users review listings they saved with the heart icon.
@@ -455,7 +455,7 @@ Responsive behavior:
 ## 10. 내 게시글 관리 화면
 
 ```txt
-Design the responsive my listings management screen for "싸피릴레이".
+Design the responsive my listings management screen for "들락날룸".
 
 Purpose:
 Authors manage listings they created and update transaction status.
@@ -494,7 +494,7 @@ Responsive behavior:
 ## 11. 내 정보 화면
 
 ```txt
-Design the responsive my profile screen for "싸피릴레이".
+Design the responsive my profile screen for "들락날룸".
 
 Purpose:
 Users review their mock account, access their listings, saved listings, and basic app actions.
@@ -528,7 +528,7 @@ Responsive behavior:
 ## 12. 빈 상태 및 오류 상태 묶음
 
 ```txt
-Design responsive empty and error states for "싸피릴레이".
+Design responsive empty and error states for "들락날룸".
 
 Include states:
 - No post listings: "아직 등록된 게시글이 없습니다."
@@ -560,7 +560,7 @@ Responsive behavior:
 ## 13. 이미지 상세 보기 화면
 
 ```txt
-Design a responsive image detail viewer for "싸피릴레이".
+Design a responsive image detail viewer for "들락날룸".
 
 Purpose:
 Users tap a listing image to inspect room, item, or textbook photos in more detail.

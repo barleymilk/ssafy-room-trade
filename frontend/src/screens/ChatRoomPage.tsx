@@ -2,8 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronLeft,
   ChevronRight,
-  MoreVertical,
-  Plus,
   Send,
   Smile,
 } from 'lucide-react';
@@ -17,6 +15,7 @@ import {
   statusBadgeClass,
   statusLabel,
 } from '../format';
+import { chatRoomPath, postDetailBackState } from '../postNavigation';
 import { getCurrentUserId } from '../session';
 
 const PLACEHOLDER_THUMB =
@@ -34,18 +33,11 @@ export function ChatRoomPage() {
   const navigate = useNavigate();
   const [content, setContent] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const emojiPanelRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
   const currentUserId = getCurrentUserId();
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2800);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
 
   useEffect(() => {
     if (!emojiOpen) return;
@@ -157,11 +149,6 @@ export function ChatRoomPage() {
     inputRef.current?.focus();
   }
 
-  function showAttachToast() {
-    setEmojiOpen(false);
-    setToast('이미지 전송은 준비 중입니다. 텍스트 메시지만 보낼 수 있어요.');
-  }
-
   if (!room) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-[#64748b]">
@@ -174,16 +161,6 @@ export function ChatRoomPage() {
 
   return (
     <main className="relative flex min-h-screen flex-col bg-[#f0f2f5]">
-      {toast && (
-        <div
-          className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 md:bottom-28"
-          role="status"
-        >
-          <p className="max-w-sm rounded-full bg-[#111827]/90 px-4 py-2.5 text-center text-sm font-medium text-white shadow-lg">
-            {toast}
-          </p>
-        </div>
-      )}
       <header className="shrink-0 bg-[#2563eb] text-white">
         <div className="flex h-14 items-center gap-3 px-3 md:mx-auto md:h-16 md:max-w-[720px] md:px-4">
           <button
@@ -198,18 +175,13 @@ export function ChatRoomPage() {
             <p className="truncate text-base font-bold md:text-lg">{room.other_user.nickname}</p>
             <p className="truncate text-xs text-white/80 md:text-sm">매물 문의 채팅</p>
           </div>
-          <button
-            aria-label="더보기"
-            className="flex size-10 items-center justify-center rounded-md hover:bg-white/10"
-            type="button"
-          >
-            <MoreVertical aria-hidden="true" className="size-5" />
-          </button>
+          <span className="w-10 shrink-0" />
         </div>
       </header>
 
       <Link
         className="shrink-0 border-b border-[#e2e8f0] bg-white px-3 py-3 transition hover:bg-[#f8fafc] md:mx-auto md:max-w-[720px] md:rounded-b-lg md:border-x"
+        state={roomId ? postDetailBackState(chatRoomPath(roomId)) : undefined}
         to={`/posts/${room.post.id}`}
       >
         <div className="flex items-center gap-3">
@@ -307,14 +279,6 @@ export function ChatRoomPage() {
             </div>
           )}
           <div className="flex items-center gap-2">
-            <button
-              aria-label="첨부"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#64748b] hover:bg-[#f1f5f9]"
-              onClick={showAttachToast}
-              type="button"
-            >
-              <Plus aria-hidden="true" className="size-5" />
-            </button>
             <div className="relative min-w-0 flex-1">
               <label className="sr-only" htmlFor="chat-message-input">
                 메시지 입력

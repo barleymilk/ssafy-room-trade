@@ -16,6 +16,20 @@ export type PostFormValues = {
   maintenance_fee?: number;
 };
 
+/** 원룸: 목록·검색용 location은 주소 입력값으로 채움 */
+export function roomLocationFromAddress(
+  address?: string,
+  detailAddress?: string,
+  fallbackLocation?: string,
+): string {
+  const base = address?.trim() ?? '';
+  const detail = detailAddress?.trim() ?? '';
+  if (base && detail) return `${base} ${detail}`;
+  if (base) return base;
+  if (detail) return detail;
+  return fallbackLocation?.trim() ?? '';
+}
+
 export function appendPostFormFields(
   formData: FormData,
   values: PostFormValues,
@@ -25,11 +39,16 @@ export function appendPostFormFields(
   const price =
     values.category === 'ROOM' ? (values.monthly_rent ?? 0) * 10000 : values.price;
 
+  const location =
+    values.category === 'ROOM'
+      ? roomLocationFromAddress(values.address, values.detail_address, values.location)
+      : values.location;
+
   const payload: Record<string, string | number | boolean> = {
     category: values.category,
     title: values.title,
     price,
-    location: values.location,
+    location,
     description: values.description,
     landlord_consent_checked: consent,
   };

@@ -6,12 +6,10 @@ import {
   Heart,
   MapPin,
   MessageCircle,
-  MoreVertical,
-  Share2,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ImageDetailViewer } from '../components/ImageDetailViewer';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, type PostDetail } from '../api';
 import {
   detailCategoryBadge,
@@ -23,9 +21,12 @@ import {
   statusBadgeClass,
   statusLabel,
 } from '../format';
-import { isPostSaved, toggleSavedPost } from '../favorites';
+import { useFavoriteStatus, useToggleFavorite } from '../favorites';
 import { SUBPAGE_HEADER, SUBPAGE_HEADER_INNER } from '../layout';
+import { APP_NAME } from '../brand';
+import { PostDetailLocationState, resolvePostDetailBack } from '../postNavigation';
 import { getCurrentUserId } from '../session';
+import { KakaoMap } from '../components/KakaoMap';
 
 const PLACEHOLDER_IMAGES = [
   'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80',
@@ -36,9 +37,15 @@ const PLACEHOLDER_IMAGES = [
 export function PostDetailPage() {
   const { postId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo = resolvePostDetailBack(location.state as PostDetailLocationState | null);
   const currentUserId = getCurrentUserId();
+
+  function handleBack() {
+    navigate(backTo, { replace: true });
+  }
   const [selectedImage, setSelectedImage] = useState(0);
-  const [liked, setLiked] = useState(false);
+  const numericPostId = postId ? Number(postId) : undefined;
 
   const { data: post, isLoading } = useQuery({
     queryKey: ['post', postId],
@@ -46,13 +53,12 @@ export function PostDetailPage() {
     enabled: Boolean(postId),
   });
 
-  useEffect(() => {
-    if (post) setLiked(isPostSaved(currentUserId, post.id));
-  }, [post, currentUserId]);
+  const { data: liked = false } = useFavoriteStatus(numericPostId, Boolean(currentUserId && numericPostId));
+  const toggleFavorite = useToggleFavorite();
 
   function handleToggleLike() {
-    if (!post) return;
-    setLiked(toggleSavedPost(currentUserId, post.id));
+    if (!numericPostId || !currentUserId) return;
+    toggleFavorite.mutate({ postId: numericPostId, saved: liked });
   }
 
   const chatMutation = useMutation({
@@ -84,7 +90,7 @@ export function PostDetailPage() {
             <button
               aria-label="뒤로 가기"
               className="flex size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-[#eef4ff] md:hidden"
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               type="button"
             >
               <ChevronLeft aria-hidden="true" className="size-6" />
@@ -92,31 +98,18 @@ export function PostDetailPage() {
             <button
               aria-label="뒤로 가기"
               className="hidden size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-[#eef4ff] md:flex"
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               type="button"
             >
               <ArrowLeft aria-hidden="true" className="size-5" />
             </button>
             <h1 className="flex-1 truncate text-center text-lg font-bold md:hidden">매물 상세</h1>
             <Link className="hidden text-2xl font-extrabold text-[#0b55d9] md:inline" to="/posts">
-              싸피릴레이
+              {APP_NAME}
             </Link>
             <span className="hidden text-base font-medium text-[#64748b] md:inline">매물 상세</span>
           </div>
-          <div className="flex w-20 shrink-0 items-center justify-end gap-1 md:w-auto md:gap-4">
-            <button aria-label="공유" className="flex size-10 items-center justify-center text-[#111827] md:hidden" type="button">
-              <Share2 aria-hidden="true" className="size-5" />
-            </button>
-            <button aria-label="더보기" className="flex size-10 items-center justify-center text-[#111827] md:hidden" type="button">
-              <MoreVertical aria-hidden="true" className="size-5" />
-            </button>
-            <Link
-              className="hidden rounded-lg bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d4ed8] md:inline-flex"
-              to="/posts/new"
-            >
-              게시글 등록
-            </Link>
-          </div>
+          <span className="w-10 shrink-0 md:hidden" aria-hidden="true" />
         </div>
       </header>
 
@@ -189,20 +182,6 @@ export function PostDetailPage() {
           <h3 className="text-base font-bold">상세 설명</h3>
           <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#64748b]">{post.description}</p>
         </section>
-
-        {post.category === 'ROOM' && (
-          <section className="mt-8 md:hidden">
-            <h3 className="text-base font-bold">위치</h3>
-            <div className="relative mt-3 overflow-hidden rounded-lg border border-[#e2e8f0] bg-gradient-to-br from-[#dbeafe] to-[#e2e8f0]">
-              <div className="flex min-h-[160px] items-center justify-center">
-                <MapPin aria-hidden="true" className="size-10 text-[#64748b]" />
-              </div>
-              <span className="absolute bottom-3 left-3 rounded-md bg-white px-3 py-1.5 text-xs font-semibold shadow-sm">
-                {post.location} 인근
-              </span>
-            </div>
-          </section>
-        )}
       </div>
 
       {!isAuthor && (
@@ -333,9 +312,6 @@ function AuthorCard({ nickname, mannerScore }: { nickname: string; mannerScore: 
             </div>
           </div>
         </div>
-        <button className="hidden shrink-0 rounded-md border border-[#e2e8f0] px-3 py-1.5 text-sm font-semibold text-[#64748b] md:block" type="button">
-          프로필 보기
-        </button>
       </div>
       <div className="mt-3 hidden items-center gap-3 md:flex">
         <span className="text-sm text-[#64748b]">매너온도 {mannerScore}.5°C</span>
@@ -399,6 +375,15 @@ function RoomInfoCard({ post }: { post: PostDetail }) {
             ))}
           </div>
         </div>
+      )}
+
+      {post.category === 'ROOM' && (
+        <section className="mt-8">
+          <h3 className="text-base font-bold">위치</h3>
+          <div className="mt-3">
+            <KakaoMap address={post.location} label={`${post.location} 인근`} height={200} />
+          </div>
+        </section>
       )}
     </section>
   );
