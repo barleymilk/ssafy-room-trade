@@ -69,3 +69,10 @@ export type Message = {
   created_at: string;
 };
 
+export type GeocodeResult = {
+  address: string;
+  latitude: number;
+  longitude: number;
+  distance_from_ssafy_meters: number;
+};
+
