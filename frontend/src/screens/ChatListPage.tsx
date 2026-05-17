@@ -3,6 +3,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { StatusStatePreset } from '../components/StatusState';
 import { api, type ChatRoom, type PostStatus } from '../api';
+import { CARD_SURFACE, LIST_STACK, PAGE_DESKTOP_TITLE, PAGE_MAIN } from '../layout';
 import { formatChatTime, statusBadgeClass, statusLabel } from '../format';
 
 const PLACEHOLDER_THUMBNAILS = [
@@ -18,9 +19,9 @@ export function ChatListPage() {
   });
 
   return (
-    <main className="min-h-[calc(100vh-121px)] bg-[#f8fafc] px-3 py-4 text-[#111827] md:mx-auto md:min-h-[calc(100vh-93px)] md:max-w-[1280px] md:px-12 md:py-12 lg:px-16 xl:px-20">
+    <main className={PAGE_MAIN}>
       <header className="flex items-center justify-between gap-4 md:mb-8">
-        <h1 className="text-3xl font-extrabold tracking-normal text-[#111827] md:text-5xl">채팅</h1>
+        <h1 className={PAGE_DESKTOP_TITLE}>채팅</h1>
         <button
           className="inline-flex items-center gap-2 rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm font-semibold text-[#64748b] transition hover:border-[#2563eb] hover:text-[#2563eb] md:px-4 md:py-2.5 md:text-base"
           type="button"
@@ -37,7 +38,7 @@ export function ChatListPage() {
         </div>
       )}
 
-      <ul className="mt-4 space-y-3 md:mt-8 md:space-y-4">
+      <ul className={LIST_STACK}>
         {data.map((room, index) => (
           <ChatRoomCard key={room.id} index={index} room={room} />
         ))}
@@ -55,7 +56,7 @@ function ChatRoomCard({ room, index }: { room: ChatRoom; index: number }) {
   return (
     <li>
       <Link
-        className="flex gap-3 rounded-lg border border-[#e2e8f0] bg-white p-3 shadow-sm transition hover:border-[#cbd5e1] hover:shadow-md md:gap-4 md:p-4"
+        className={`flex gap-3 p-3 transition hover:-translate-y-0.5 hover:shadow-md md:gap-4 md:p-4 ${CARD_SURFACE}`}
         to={`/chats/${room.id}`}
       >
         <div className="size-[72px] shrink-0 overflow-hidden rounded-lg bg-[#e2e8f0] md:size-20">

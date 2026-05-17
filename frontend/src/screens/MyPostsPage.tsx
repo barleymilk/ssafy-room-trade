@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, type PostListItem, type PostStatus } from '../api';
 import {
   detailCategoryBadge,
@@ -9,7 +9,9 @@ import {
   formatRoomPriceLine,
   statusLabel,
 } from '../format';
+import { FabNewPost } from '../components/FabNewPost';
 import { StatusStatePreset } from '../components/StatusState';
+import { CARD_SURFACE, LIST_STACK, PAGE_DESKTOP_TITLE, PAGE_LEAD, PAGE_MAIN } from '../layout';
 import { getCurrentUserId } from '../session';
 
 const statusFilters: { label: string; value: PostStatus | null }[] = [
@@ -24,7 +26,6 @@ const PLACEHOLDER_THUMB =
 
 export function MyPostsPage() {
   const userId = getCurrentUserId();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = (searchParams.get('status') as PostStatus | null) || null;
@@ -64,23 +65,10 @@ export function MyPostsPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-121px)] bg-[#f8fafc] px-3 py-4 text-[#111827] md:mx-auto md:min-h-[calc(100vh-93px)] md:max-w-[1280px] md:px-12 md:pb-24 md:py-12 lg:px-16 xl:px-20">
+    <main className={PAGE_MAIN}>
       <header className="md:mb-8">
-        <div className="flex items-center gap-2 md:hidden">
-          <button
-            aria-label="뒤로 가기"
-            className="flex size-10 items-center justify-center rounded-md text-[#111827]"
-            onClick={() => navigate(-1)}
-            type="button"
-          >
-            <ChevronLeft aria-hidden="true" className="size-6" />
-          </button>
-          <h1 className="text-xl font-extrabold">내 게시글 관리</h1>
-        </div>
-        <h1 className="hidden font-extrabold tracking-normal text-[#111827] md:block md:text-5xl">
-          내 게시글 관리
-        </h1>
-        <p className="mt-1 text-sm text-[#64748b] md:mt-3 md:text-lg">
+        <h1 className={PAGE_DESKTOP_TITLE}>내 게시글 관리</h1>
+        <p className={PAGE_LEAD}>
           총 <span className="font-bold text-[#111827]">{countByStatus.all}</span>개의 게시글
         </p>
       </header>
@@ -117,7 +105,7 @@ export function MyPostsPage() {
       )}
 
       {userId && !isLoading && posts.length > 0 && (
-        <ul className="mt-4 space-y-3 md:mt-8 md:space-y-4">
+        <ul className={LIST_STACK}>
           {posts.map((post) => (
             <MyPostCard
               key={post.id}
@@ -146,13 +134,7 @@ export function MyPostsPage() {
         </ul>
       )}
 
-      <Link
-        className="fixed bottom-20 right-4 z-30 inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#2563eb]/25 transition hover:bg-[#1d4ed8] md:bottom-8 md:right-8 md:px-5 md:py-3.5 md:text-base"
-        to="/posts/new"
-      >
-        <Plus aria-hidden="true" className="size-5" />
-        새 게시글 작성
-      </Link>
+      <FabNewPost />
     </main>
   );
 }
@@ -231,7 +213,7 @@ function MyPostCard({
   }
 
   return (
-    <li className="overflow-hidden rounded-lg border border-[#e2e8f0] bg-white shadow-sm">
+    <li className={CARD_SURFACE}>
       <div className="flex gap-3 p-3 md:gap-4 md:p-5">
         <Link className="shrink-0" to={`/posts/${post.id}`}>
           <img
@@ -264,7 +246,7 @@ function MyPostCard({
           <div className="mt-3 hidden items-center gap-4 md:flex">
             <Link
               className="inline-flex items-center gap-1 text-sm font-semibold text-[#64748b] hover:text-[#2563eb]"
-              to={`/posts/${post.id}`}
+              to={`/posts/${post.id}/edit`}
             >
               <Pencil aria-hidden="true" className="size-4" />
               수정
@@ -299,7 +281,7 @@ function MyPostCard({
         <div className="mt-2 flex items-center justify-end gap-4">
           <Link
             className="inline-flex items-center gap-1 text-sm font-semibold text-[#64748b]"
-            to={`/posts/${post.id}`}
+            to={`/posts/${post.id}/edit`}
           >
             <Pencil aria-hidden="true" className="size-4" />
             수정

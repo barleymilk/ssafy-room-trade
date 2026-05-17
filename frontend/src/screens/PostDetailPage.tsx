@@ -10,6 +10,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { ImageDetailViewer } from '../components/ImageDetailViewer';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, type PostDetail } from '../api';
 import {
@@ -23,6 +24,7 @@ import {
   statusLabel,
 } from '../format';
 import { isPostSaved, toggleSavedPost } from '../favorites';
+import { SUBPAGE_HEADER, SUBPAGE_HEADER_INNER } from '../layout';
 import { getCurrentUserId } from '../session';
 
 const PLACEHOLDER_IMAGES = [
@@ -76,12 +78,12 @@ export function PostDetailPage() {
 
   return (
     <main className="min-h-screen bg-[#f8fafc] pb-28 text-[#111827] md:pb-10">
-      <header className="border-b border-[#e2e8f0] bg-[#eef4ff] md:bg-[#f8fafc]">
-        <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between px-4 md:h-16 md:px-12 lg:px-16 xl:px-20">
-          <div className="flex items-center gap-3">
+      <header className={SUBPAGE_HEADER}>
+        <div className={SUBPAGE_HEADER_INNER}>
+          <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
             <button
               aria-label="뒤로 가기"
-              className="flex size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-white/80 md:hidden"
+              className="flex size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-[#eef4ff] md:hidden"
               onClick={() => navigate(-1)}
               type="button"
             >
@@ -95,12 +97,13 @@ export function PostDetailPage() {
             >
               <ArrowLeft aria-hidden="true" className="size-5" />
             </button>
-            <Link className="text-lg font-extrabold text-[#0b55d9] md:text-2xl" to="/posts">
+            <h1 className="flex-1 truncate text-center text-lg font-bold md:hidden">매물 상세</h1>
+            <Link className="hidden text-2xl font-extrabold text-[#0b55d9] md:inline" to="/posts">
               싸피릴레이
             </Link>
             <span className="hidden text-base font-medium text-[#64748b] md:inline">매물 상세</span>
           </div>
-          <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex w-20 shrink-0 items-center justify-end gap-1 md:w-auto md:gap-4">
             <button aria-label="공유" className="flex size-10 items-center justify-center text-[#111827] md:hidden" type="button">
               <Share2 aria-hidden="true" className="size-5" />
             </button>
@@ -115,7 +118,6 @@ export function PostDetailPage() {
             </Link>
           </div>
         </div>
-        <h1 className="pb-3 text-center text-base font-bold md:hidden">매물 상세</h1>
       </header>
 
       <div className="mx-auto max-w-[1280px] px-4 md:px-12 md:py-8 lg:px-16 xl:px-20">
@@ -205,7 +207,7 @@ export function PostDetailPage() {
 
       {!isAuthor && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e2e8f0] bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
             <button
               aria-label="찜하기"
               className={`flex size-11 shrink-0 items-center justify-center rounded-lg border ${
@@ -247,22 +249,33 @@ function ImageGallery({
   selectedIndex: number;
   onSelect: (index: number) => void;
 }) {
+  const [viewerOpen, setViewerOpen] = useState(false);
   const mainUrl = imageUrls[selectedIndex] ?? imageUrls[0];
   const thumbnails = imageUrls.slice(0, 4);
   const extraCount = imageUrls.length > 4 ? imageUrls.length - 4 : 0;
 
+  function openViewer(at: number) {
+    onSelect(at);
+    setViewerOpen(true);
+  }
+
   return (
     <section>
-      <div className="overflow-hidden rounded-lg border border-[#e2e8f0] bg-[#e2e8f0] md:rounded-xl">
+      <button
+        aria-label="이미지 상세보기"
+        className="block w-full overflow-hidden rounded-lg border border-[#cbd5e1] bg-[#e2e8f0] text-left md:rounded-xl"
+        onClick={() => openViewer(selectedIndex)}
+        type="button"
+      >
         <div className="relative aspect-[4/3] md:aspect-[5/4]">
           <img alt="" className="size-full object-cover" src={mainUrl} />
           {imageUrls.length > 1 && (
-            <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white md:hidden">
+            <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
               {selectedIndex + 1}/{imageUrls.length}
             </span>
           )}
         </div>
-      </div>
+      </button>
       {thumbnails.length > 1 && (
         <div className="mt-3 grid grid-cols-4 gap-2 md:gap-3">
           {thumbnails.map((url, index) => {
@@ -274,7 +287,7 @@ function ImageGallery({
                 className={`relative aspect-square overflow-hidden rounded-md border-2 transition md:rounded-lg ${
                   active ? 'border-[#2563eb]' : 'border-transparent'
                 }`}
-                onClick={() => onSelect(index)}
+                onClick={() => openViewer(isLastWithMore ? 3 : index)}
                 type="button"
               >
                 <img alt="" className="size-full object-cover" src={url} />
@@ -288,6 +301,14 @@ function ImageGallery({
           })}
         </div>
       )}
+
+      <ImageDetailViewer
+        images={imageUrls}
+        index={selectedIndex}
+        open={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        onIndexChange={onSelect}
+      />
     </section>
   );
 }
@@ -295,7 +316,7 @@ function ImageGallery({
 function AuthorCard({ nickname, mannerScore }: { nickname: string; mannerScore: number }) {
   return (
     <div className="mt-5 rounded-lg border border-[#e2e8f0] bg-white p-4 md:mt-6">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
         <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#dbeafe] text-lg font-bold text-[#2563eb]">
           {nickname.slice(0, 1)}
         </div>

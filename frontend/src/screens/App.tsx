@@ -1,10 +1,14 @@
 import type { ReactElement } from 'react';
 import { Bell, CircleUserRound, Heart, Home, MessageSquareText, Search, User } from 'lucide-react';
-import { Link, Navigate, useLocation, useNavigate, useRoutes } from 'react-router-dom';
+import { type FormEvent, useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useRoutes, useSearchParams } from 'react-router-dom';
+import { MOBILE_BOTTOM_NAV } from '../layout';
+import { POST_SEARCH_PARAM, getPostSearchKeyword } from '../postsQuery';
 import { getCurrentUserNickname, isLoggedIn } from '../session';
 import { ChatListPage } from './ChatListPage';
 import { ChatRoomPage } from './ChatRoomPage';
 import { LoginPage } from './LoginPage';
+import { MyPostsPage } from './MyPostsPage';
 import { NewPostPage } from './NewPostPage';
 import { PostDetailPage } from './PostDetailPage';
 import { PostListPage } from './PostListPage';
@@ -23,7 +27,6 @@ function NotFoundPage() {
   );
 }
 
-/** 로그인된 사용자만 접근 가능. 비로그인이면 /login으로 보내고 원래 가려던 곳을 state로 전달. */
 function AuthGuard({ children }: { children: ReactElement }) {
   const location = useLocation();
   if (!isLoggedIn()) {
@@ -32,7 +35,6 @@ function AuthGuard({ children }: { children: ReactElement }) {
   return children;
 }
 
-/** 비로그인 사용자만 접근 가능. 이미 로그인됐으면 /posts로. */
 function GuestGuard({ children }: { children: ReactElement }) {
   if (isLoggedIn()) {
     return <Navigate replace to="/posts" />;
@@ -45,17 +47,20 @@ export function App() {
   const location = useLocation();
   const nickname = getCurrentUserNickname();
   const isPostDetail = /^\/posts\/\d+$/.test(location.pathname);
+  const isPostEdit = /^\/posts\/\d+\/edit$/.test(location.pathname);
   const isChatRoom = /^\/chats\/\d+$/.test(location.pathname);
   const hideAppChrome =
     location.pathname === '/login' ||
     location.pathname === '/register' ||
     location.pathname === '/posts/new' ||
+    isPostEdit ||
     isPostDetail ||
     isChatRoom;
   const showBottomNav =
     location.pathname === '/posts' ||
     location.pathname === '/chats' ||
     location.pathname === '/saved' ||
+    location.pathname === '/my-posts' ||
     location.pathname === '/profile';
 
   const page = useRoutes([
@@ -64,11 +69,13 @@ export function App() {
     { path: 'register', element: <GuestGuard><RegisterPage /></GuestGuard> },
     { path: 'posts', element: <AuthGuard><PostListPage /></AuthGuard> },
     { path: 'posts/new', element: <AuthGuard><NewPostPage /></AuthGuard> },
+    { path: 'posts/:postId/edit', element: <AuthGuard><NewPostPage /></AuthGuard> },
     { path: 'posts/:postId', element: <AuthGuard><PostDetailPage /></AuthGuard> },
     { path: 'saved', element: <AuthGuard><SavedPostsPage /></AuthGuard> },
+    { path: 'my-posts', element: <AuthGuard><MyPostsPage /></AuthGuard> },
+    { path: 'profile', element: <AuthGuard><ProfilePage /></AuthGuard> },
     { path: 'chats', element: <AuthGuard><ChatListPage /></AuthGuard> },
     { path: 'chats/:roomId', element: <AuthGuard><ChatRoomPage /></AuthGuard> },
-    { path: 'profile', element: <AuthGuard><ProfilePage /></AuthGuard> },
     { path: '*', element: <NotFoundPage /> },
   ]);
 
@@ -78,7 +85,17 @@ export function App() {
         <AppHeader
           nickname={nickname}
           onProfileClick={() => navigate('/profile')}
-          pageTitle={location.pathname === '/saved' ? '찜한 글' : undefined}
+          pageTitle={
+            location.pathname === '/saved'
+              ? '찜한 글'
+              : location.pathname === '/my-posts'
+                ? '내 게시글 관리'
+                : location.pathname === '/profile'
+                  ? '내 정보'
+                  : location.pathname === '/chats'
+                    ? '채팅'
+                    : undefined
+          }
           pathname={location.pathname}
         />
       )}
@@ -99,6 +116,41 @@ function AppHeader({
   pageTitle?: string;
   pathname: string;
 }) {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isPostsHome = pathname === '/posts';
+  const keyword = isPostsHome ? getPostSearchKeyword(searchParams) : '';
+  const [searchDraft, setSearchDraft] = useState(keyword);
+
+  useEffect(() => {
+    if (isPostsHome) setSearchDraft(keyword);
+  }, [isPostsHome, keyword]);
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const term = searchDraft.trim();
+
+    if (isPostsHome) {
+      const params = new URLSearchParams(searchParams);
+      if (term) params.set(POST_SEARCH_PARAM, term);
+      else params.delete(POST_SEARCH_PARAM);
+      const query = params.toString();
+      navigate(query ? `/posts?${query}` : '/posts');
+      return;
+    }
+
+    navigate(term ? `/posts?${POST_SEARCH_PARAM}=${encodeURIComponent(term)}` : '/posts');
+  }
+
+  const mobileTitleLink =
+    pageTitle === '찜한 글'
+      ? '/saved'
+      : pageTitle === '내 게시글 관리'
+        ? '/my-posts'
+        : pageTitle === '내 정보'
+          ? '/profile'
+          : '/posts';
+
   return (
     <header className="border-b border-[#cbd5e1] bg-[#f8fafc]">
       <div className="mx-auto hidden min-h-[92px] max-w-[1280px] items-center justify-between md:flex md:px-12 lg:px-16 xl:px-20">
@@ -132,15 +184,26 @@ function AppHeader({
         </div>
 
         <div className="flex items-center gap-7">
-          <label className="flex h-16 w-[310px] items-center gap-4 rounded-lg border border-[#cbd5e1] bg-[#eef4ff] px-5 text-[#64748b]">
-            <Search aria-hidden="true" className="size-6 shrink-0" />
-            <input
+          <form
+            className="flex h-16 w-[310px] items-center gap-4 rounded-lg border border-[#cbd5e1] bg-[#eef4ff] px-5 text-[#64748b]"
+            onSubmit={submitSearch}
+          >
+            <button
               aria-label="검색"
+              className="shrink-0 text-[#64748b] transition hover:text-[#2563eb]"
+              type="submit"
+            >
+              <Search aria-hidden="true" className="size-6" />
+            </button>
+            <input
+              aria-label="검색어"
               className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#64748b]"
+              onChange={(event) => setSearchDraft(event.target.value)}
               placeholder="검색어를 입력하세요"
               type="search"
+              value={searchDraft}
             />
-          </label>
+          </form>
           <Bell aria-hidden="true" className="size-7 text-[#111827]" />
           <MessageSquareText aria-hidden="true" className="size-7 text-[#111827]" />
           <CircleUserRound aria-hidden="true" className="size-8 text-[#111827]" />
@@ -149,7 +212,7 @@ function AppHeader({
 
       <div className="bg-[#2563eb] px-3 pb-2 pt-2 md:hidden">
         <div className="flex items-center justify-between text-white">
-          <Link className="text-lg font-bold" to={pageTitle ? '/saved' : '/posts'}>
+          <Link className="text-lg font-bold" to={pageTitle ? mobileTitleLink : '/posts'}>
             {pageTitle ?? 'SSAFY Relay'}
           </Link>
           <div className="flex items-center gap-4">
@@ -164,15 +227,26 @@ function AppHeader({
             </button>
           </div>
         </div>
-        <label className="mt-2 flex h-9 items-center gap-2 rounded-sm bg-white px-3 text-[#64748b]">
-          <Search aria-hidden="true" className="size-4 shrink-0" />
-          <input
+        <form
+          className="mt-2 flex h-9 items-center gap-2 rounded-sm bg-white px-3 text-[#64748b]"
+          onSubmit={submitSearch}
+        >
+          <button
             aria-label="검색"
+            className="shrink-0 text-[#64748b] transition hover:text-[#2563eb]"
+            type="submit"
+          >
+            <Search aria-hidden="true" className="size-4" />
+          </button>
+          <input
+            aria-label="검색어"
             className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#64748b]"
+            onChange={(event) => setSearchDraft(event.target.value)}
             placeholder="방이나 필요한 물건을 검색해보세요"
             type="search"
+            value={searchDraft}
           />
-        </label>
+        </form>
       </div>
     </header>
   );
@@ -193,7 +267,7 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e2e8f0] bg-white px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] sm:hidden">
+    <nav className={MOBILE_BOTTOM_NAV}>
       <div className="mx-auto grid h-16 max-w-md grid-cols-4">
         {items.map(({ label, to, icon: Icon, active }) => (
           <Link

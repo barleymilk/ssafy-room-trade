@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ButtonHTMLAttributes, type MouseEven
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, type PostCategory, type PostListItem } from '../api';
 import { StatusStatePreset } from '../components/StatusState';
+import { CARD_GRID, CARD_SURFACE, PAGE_DESKTOP_TITLE, PAGE_LEAD, PAGE_MAIN } from '../layout';
 import { getSavedPostIds, SAVED_POSTS_CHANGED, toggleSavedPost } from '../favorites';
 import {
   categoryLabel,
@@ -72,11 +73,11 @@ export function SavedPostsPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-121px)] bg-[#f8fafc] px-3 py-4 text-[#111827] md:mx-auto md:min-h-[calc(100vh-93px)] md:max-w-[1280px] md:px-12 md:py-12 lg:px-16 xl:px-20">
+    <main className={PAGE_MAIN}>
       <header className="md:flex md:items-end md:justify-between md:gap-6">
         <div>
-          <h1 className="hidden font-extrabold tracking-normal text-[#111827] md:block md:text-5xl">찜한 글</h1>
-          <p className="mt-1 text-sm text-[#64748b] md:mt-3 md:text-lg">
+          <h1 className={PAGE_DESKTOP_TITLE}>찜한 글</h1>
+          <p className={PAGE_LEAD}>
             총 <span className="font-bold text-[#111827]">{savedPosts.length}</span>개의 게시글이 보관되어 있습니다.
           </p>
         </div>
@@ -111,7 +112,7 @@ export function SavedPostsPage() {
 
       {userId && !isLoading && savedPosts.length > 0 && (
         <>
-          <section className="mt-4 grid gap-3 md:mt-10 md:grid-cols-3 md:gap-8">
+          <section className={CARD_GRID}>
             {pagePosts.map((post) => (
               <SavedPostCard key={post.id} post={post} userId={userId} />
             ))}
@@ -194,8 +195,8 @@ function SavedPostCard({ post, userId }: { post: PostListItem; userId: string })
   }
 
   return (
-    <article className="overflow-hidden rounded-lg border border-[#e2e8f0] bg-white shadow-sm transition hover:shadow-md">
-      <div className="relative aspect-[4/3] bg-[#e2e8f0] md:aspect-[2.1/1]">
+    <article className={`${CARD_SURFACE} transition hover:-translate-y-0.5 hover:shadow-md`}>
+      <div className="relative aspect-[1.08/1] bg-[#e2e8f0] md:aspect-[2.1/1]">
         <Link className="block size-full" to={`/posts/${post.id}`}>
           {post.thumbnail_url ? (
             <img alt="" className="size-full object-cover" src={post.thumbnail_url} />

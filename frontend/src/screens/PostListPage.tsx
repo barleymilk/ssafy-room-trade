@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { Eye, Heart, MapPin, MessageSquare, Plus, UserRoundCheck } from 'lucide-react';
+import { Eye, Heart, MapPin, MessageSquare, UserRoundCheck } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { StatusStatePreset } from '../components/StatusState';
 import { api, type PostCategory, type PostListItem, type PostStatus } from '../api';
 import { formatDistance, formatMoney, statusLabel } from '../format';
+import { FabNewPost } from '../components/FabNewPost';
+import { CARD_GRID, PAGE_MAIN } from '../layout';
+import { buildPostsHref, getPostSearchKeyword } from '../postsQuery';
 
 const categoryFilters: { label: string; value: PostCategory | null }[] = [
   { label: '전체', value: null },
@@ -67,11 +70,12 @@ export function PostListPage() {
   const category = (searchParams.get('category') as PostCategory | null) || null;
   const selectedStatuses = parseSelectedStatuses(searchParams);
   const isAllStatuses = selectedStatuses === null;
+  const keyword = getPostSearchKeyword(searchParams);
 
-  const hasFilters = Boolean(category || !isAllStatuses);
+  const hasFilters = Boolean(category || !isAllStatuses || keyword);
 
   const { data: fetchedPosts = [], isLoading } = useQuery({
-    queryKey: ['posts', category, isAllStatuses ? 'all' : selectedStatuses.join(',')],
+    queryKey: ['posts', category, isAllStatuses ? 'all' : selectedStatuses.join(','), keyword],
     queryFn: async () =>
       (
         await api.get<PostListItem[]>('/posts', {
@@ -79,6 +83,7 @@ export function PostListPage() {
             category: category || undefined,
             status:
               !isAllStatuses && selectedStatuses.length === 1 ? selectedStatuses[0] : undefined,
+            q: keyword || undefined,
           },
         })
       ).data,
@@ -91,15 +96,23 @@ export function PostListPage() {
   }, [fetchedPosts, isAllStatuses, selectedStatuses]);
 
   return (
-    <main className="min-h-[calc(100vh-121px)] bg-[#f8fafc] px-3 py-3 text-[#111827] md:mx-auto md:min-h-[calc(100vh-93px)] md:max-w-[1280px] md:px-12 md:py-16 lg:px-16 xl:px-20">
+    <main className={PAGE_MAIN}>
       <section className="hidden md:block">
         <h1 className="text-5xl font-extrabold tracking-normal text-[#111827]">구미 생활 인수인계</h1>
         <p className="mt-5 text-2xl text-[#1f2937]">원룸, 생활물품, 교재를 SSAFY 교육생끼리 이어받습니다.</p>
       </section>
 
       <section className="md:mt-20 md:flex md:items-center md:justify-between">
-        <CategoryTabs activeCategory={category} selectedStatuses={selectedStatuses} />
-        <StatusFilters activeCategory={category} selectedStatuses={selectedStatuses} />
+        <CategoryTabs
+          activeCategory={category}
+          searchParams={searchParams}
+          selectedStatuses={selectedStatuses}
+        />
+        <StatusFilters
+          activeCategory={category}
+          searchParams={searchParams}
+          selectedStatuses={selectedStatuses}
+        />
       </section>
 
       {isLoading && <p className="mt-6 text-sm text-[#64748b] md:mt-10 md:text-base">게시글을 불러오는 중입니다.</p>}
@@ -113,19 +126,13 @@ export function PostListPage() {
         </div>
       )}
 
-      <section className="mt-3 grid gap-3 md:mt-10 md:grid-cols-3 md:gap-8">
+      <section className={CARD_GRID}>
         {data.map((post, index) => (
           <PostCard key={post.id} index={index} post={post} />
         ))}
       </section>
 
-      <Link
-        aria-label="게시글 등록"
-        className="fixed bottom-20 right-4 z-30 flex size-14 items-center justify-center rounded-full bg-[#2563eb] text-white shadow-lg shadow-[#2563eb]/30 transition hover:bg-[#1d4ed8] md:bottom-8 md:right-8 md:size-[72px]"
-        to="/posts/new"
-      >
-        <Plus aria-hidden="true" className="size-8 md:size-10" strokeWidth={2.4} />
-      </Link>
+      <FabNewPost />
     </main>
   );
 }
@@ -133,9 +140,11 @@ export function PostListPage() {
 function CategoryTabs({
   activeCategory,
   selectedStatuses,
+  searchParams,
 }: {
   activeCategory: PostCategory | null;
   selectedStatuses: PostStatus[] | null;
+  searchParams: URLSearchParams;
 }) {
   return (
     <nav className="flex overflow-x-auto rounded-md border border-[#cbd5e1] bg-[#eef4ff] p-1 text-sm font-semibold text-[#111827] md:w-[430px] md:text-base">
@@ -147,7 +156,7 @@ function CategoryTabs({
             className={`flex h-8 min-w-[74px] items-center justify-center rounded px-4 transition md:h-10 md:min-w-[98px] ${
               active ? 'border border-[#cbd5e1] bg-white text-[#0b55d9] shadow-sm' : 'text-[#111827] hover:text-[#2563eb]'
             }`}
-            to={buildPostsHref(item.value, selectedStatuses)}
+            to={buildPostsHref(item.value, selectedStatuses, searchParams)}
           >
             {item.label}
           </Link>
@@ -160,15 +169,17 @@ function CategoryTabs({
 function StatusFilters({
   activeCategory,
   selectedStatuses,
+  searchParams,
 }: {
   activeCategory: PostCategory | null;
   selectedStatuses: PostStatus[] | null;
+  searchParams: URLSearchParams;
 }) {
   const navigate = useNavigate();
   const allChecked = selectedStatuses === null;
 
   function applySelection(next: PostStatus[] | null) {
-    navigate(buildPostsHref(activeCategory, next));
+    navigate(buildPostsHref(activeCategory, next, searchParams));
   }
 
   return (
@@ -284,16 +295,6 @@ function PostCard({ post, index }: { post: PostListItem; index: number }) {
       </div>
     </Link>
   );
-}
-
-function buildPostsHref(category: PostCategory | null, statuses: PostStatus[] | null) {
-  const params = new URLSearchParams();
-  if (category) params.set('category', category);
-  if (statuses && statuses.length > 0) {
-    params.set('status', statuses.join(','));
-  }
-  const query = params.toString();
-  return query ? `/posts?${query}` : '/posts';
 }
 
 function cardCategory(category: PostCategory) {

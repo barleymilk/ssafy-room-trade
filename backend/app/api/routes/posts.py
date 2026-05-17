@@ -1,7 +1,8 @@
 import json
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.routes.users import get_current_user
@@ -19,6 +20,8 @@ router = APIRouter()
 def list_posts(
     category: PostCategory | None = None,
     status: PostStatus | None = None,
+    q: str | None = Query(default=None, description="검색어 (제목·설명·위치)"),
+    keyword: str | None = Query(default=None, description="검색어 (q와 동일)"),
     db: Session = Depends(get_db),
 ) -> list[PostListRead]:
     query = db.query(Post).options(joinedload(Post.author), joinedload(Post.images))
@@ -26,6 +29,19 @@ def list_posts(
         query = query.filter(Post.category == category)
     if status:
         query = query.filter(Post.status == status)
+
+    search_term = (q or keyword or "").strip()
+    if search_term:
+        pattern = f"%{search_term}%"
+        query = query.filter(
+            or_(
+                Post.title.ilike(pattern),
+                Post.description.ilike(pattern),
+                Post.location.ilike(pattern),
+                Post.address.ilike(pattern),
+            )
+        )
+
     posts = query.order_by(Post.created_at.desc()).all()
     return [_to_post_list(post) for post in posts]
 
@@ -125,6 +141,96 @@ async def create_post(
 
     db.commit()
     return {"id": post.id}
+
+
+@router.patch("/{post_id}", response_model=PostDetailRead)
+async def update_post(
+    post_id: int,
+    title: str = Form(...),
+    price: int = Form(0),
+    location: str = Form(...),
+    description: str = Form(...),
+    address: str | None = Form(None),
+    detail_address: str | None = Form(None),
+    available_date: date | None = Form(None),
+    deposit: int | None = Form(None),
+    monthly_rent: int | None = Form(None),
+    maintenance_fee: int | None = Form(None),
+    included_options: str | None = Form(None),
+    landlord_consent_checked: bool | None = Form(None),
+    retained_image_ids: str | None = Form(None),
+    images: list[UploadFile] | None = File(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> PostDetailRead:
+    post = (
+        db.query(Post)
+        .options(joinedload(Post.author), joinedload(Post.images))
+        .filter(Post.id == post_id)
+        .first()
+    )
+    if not post:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    if post.author_id != current_user.id:
+        raise HTTPException(status_code=403, detail="작성자만 수정할 수 있습니다.")
+
+    post.title = title
+    post.price = price
+    post.location = location
+    post.description = description
+
+    if post.category == PostCategory.ROOM:
+        post.deposit = deposit
+        post.monthly_rent = monthly_rent
+        post.maintenance_fee = maintenance_fee
+        post.available_date = available_date
+        post.detail_address = detail_address
+        post.included_options = json.loads(included_options) if included_options else None
+        if landlord_consent_checked is not None:
+            post.landlord_consent_checked = landlord_consent_checked
+
+        if address:
+            geocode = await geocode_address(address)
+            post.address = geocode.address
+            post.latitude = geocode.latitude
+            post.longitude = geocode.longitude
+            post.distance_from_ssafy_meters = geocode.distance_from_ssafy_meters
+
+    if retained_image_ids is not None or images:
+        keep_ids: set[int] = set()
+        if retained_image_ids:
+            keep_ids = {
+                int(item)
+                for item in retained_image_ids.split(",")
+                if item.strip().isdigit()
+            }
+
+        for image in list(post.images):
+            if image.id not in keep_ids:
+                db.delete(image)
+
+        uploaded = await upload_images(images or [])
+        next_order = len(keep_ids)
+        for index, image in enumerate(uploaded):
+            db.add(
+                PostImage(
+                    post_id=post.id,
+                    url=str(image["url"]),
+                    public_id=image["public_id"],
+                    sort_order=next_order + index,
+                )
+            )
+
+    db.commit()
+    updated = (
+        db.query(Post)
+        .options(joinedload(Post.author), joinedload(Post.images))
+        .filter(Post.id == post_id)
+        .first()
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="게시글을 찾을 수 없습니다.")
+    return updated
 
 
 @router.patch("/{post_id}/status", response_model=dict[str, str | int])

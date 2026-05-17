@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import {
   Armchair,
@@ -19,12 +19,15 @@ import {
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { StatusStatePreset } from '../components/StatusState';
-import { api, type GeocodeResult, type PostCategory } from '../api';
+import { api, type GeocodeResult, type PostCategory, type PostDetail } from '../api';
 import { formatDistance } from '../format';
+import { appendPostFormFields, MAX_POST_IMAGES, type PostFormValues } from '../postForm';
+import { FORM_PAGE_HEADER_INNER, MOBILE_STICKY_FOOTER, SUBPAGE_HEADER } from '../layout';
+import { getCurrentUserId } from '../session';
 
-const MAX_IMAGES = 5;
+const MAX_IMAGES = MAX_POST_IMAGES;
 
 const categories: { value: PostCategory; label: string }[] = [
   { value: 'ROOM', label: '원룸' },
@@ -40,19 +43,7 @@ const roomOptions = [
   { id: '세탁기', label: '세탁기', icon: WashingMachine },
 ] as const;
 
-type FormValues = {
-  category: PostCategory;
-  title: string;
-  price: number;
-  location: string;
-  description: string;
-  address?: string;
-  detail_address?: string;
-  available_date?: string;
-  deposit?: number;
-  monthly_rent?: number;
-  maintenance_fee?: number;
-};
+type ExistingImage = { id: number; url: string };
 
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(
@@ -72,8 +63,13 @@ function useMediaQuery(query: string) {
 
 export function NewPostPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { postId: postIdParam } = useParams();
+  const isEdit = location.pathname.endsWith('/edit');
+  const editPostId = isEdit && postIdParam ? Number(postIdParam) : null;
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [existingImages, setExistingImages] = useState<ExistingImage[]>([]);
   const [distance, setDistance] = useState<number | null>(null);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [addressQuery, setAddressQuery] = useState('');
@@ -90,7 +86,7 @@ export function NewPostPage() {
   const [transferNegotiable, setTransferNegotiable] = useState(false);
   const [petsAllowed, setPetsAllowed] = useState(false);
 
-  const { register, handleSubmit, watch, getValues, setValue } = useForm<FormValues>({
+  const { register, handleSubmit, watch, getValues, setValue, reset } = useForm<PostFormValues>({
     shouldUnregister: true,
     defaultValues: {
       category: 'ROOM',
@@ -102,44 +98,68 @@ export function NewPostPage() {
   });
   const category = watch('category') ?? 'ROOM';
 
+  const { data: editingPost, isLoading: isLoadingPost } = useQuery({
+    queryKey: ['post', editPostId],
+    queryFn: async () => (await api.get<PostDetail>(`/posts/${editPostId}`)).data,
+    enabled: isEdit && Boolean(editPostId),
+  });
+
+  useEffect(() => {
+    if (!isEdit || !editingPost) return;
+
+    const userId = getCurrentUserId();
+    if (!userId || userId !== editingPost.author.id) {
+      navigate('/my-posts', { replace: true });
+      return;
+    }
+
+    reset({
+      category: editingPost.category,
+      title: editingPost.title,
+      price: editingPost.category === 'ROOM' ? 0 : editingPost.price,
+      location: editingPost.location,
+      description: editingPost.description,
+      address: editingPost.address ?? '',
+      detail_address: editingPost.detail_address ?? '',
+      available_date: editingPost.available_date ?? '',
+      deposit: editingPost.deposit != null ? editingPost.deposit / 10000 : 0,
+      monthly_rent: editingPost.monthly_rent != null ? editingPost.monthly_rent / 10000 : 0,
+      maintenance_fee: editingPost.maintenance_fee != null ? editingPost.maintenance_fee / 10000 : 0,
+    });
+    setDistance(editingPost.distance_from_ssafy_meters);
+    setSelectedOptions(editingPost.included_options ?? []);
+    setExistingImages(
+      [...editingPost.images]
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((image) => ({ id: image.id, url: image.url })),
+    );
+    setImageFiles([]);
+    setPreviewUrls([]);
+  }, [editingPost, isEdit, navigate, reset]);
+
   const mutation = useMutation({
-    mutationFn: async ({ values, consent }: { values: FormValues; consent: boolean }) => {
+    mutationFn: async ({ values, consent }: { values: PostFormValues; consent: boolean }) => {
       const formData = new FormData();
-      const price =
-        values.category === 'ROOM'
-          ? (values.monthly_rent ?? 0) * 10000
-          : values.price;
+      appendPostFormFields(formData, values, selectedOptions, consent);
 
-      const payload: Record<string, string | number | boolean> = {
-        category: values.category,
-        title: values.title,
-        price,
-        location: values.location,
-        description: values.description,
-        landlord_consent_checked: consent,
-      };
-
-      if (values.category === 'ROOM') {
-        payload.address = values.address ?? '';
-        payload.detail_address = values.detail_address ?? '';
-        if (values.available_date) payload.available_date = values.available_date;
-        if (values.deposit != null) payload.deposit = values.deposit * 10000;
-        if (values.monthly_rent != null) payload.monthly_rent = values.monthly_rent * 10000;
-        if (values.maintenance_fee != null) payload.maintenance_fee = values.maintenance_fee * 10000;
-        if (selectedOptions.length) payload.included_options = JSON.stringify(selectedOptions);
+      if (isEdit && editPostId) {
+        formData.append(
+          'retained_image_ids',
+          existingImages.map((image) => image.id).join(','),
+        );
+        imageFiles.slice(0, MAX_IMAGES).forEach((file) => formData.append('images', file));
+        return (await api.patch<PostDetail>(`/posts/${editPostId}`, formData)).data;
       }
-
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value === '' || value == null) return;
-        formData.append(key, String(value));
-      });
 
       imageFiles.slice(0, MAX_IMAGES).forEach((file) => formData.append('images', file));
       return (await api.post<{ id: number }>('/posts', formData)).data;
     },
-    onSuccess: ({ id }) => navigate(`/posts/${id}`),
+    onSuccess: (result) => {
+      const id = 'id' in result ? result.id : editPostId;
+      navigate(id ? `/posts/${id}` : '/my-posts');
+    },
     onError: (error) => {
-      const message = readApiErrorMessage(error);
+      const message = readApiErrorMessage(error, isEdit);
       if (/이미지|image|upload|파일/i.test(message)) {
         setImageUploadError(true);
         setSubmitError(null);
@@ -150,15 +170,15 @@ export function NewPostPage() {
     },
   });
 
-  const submit = (values: FormValues) => {
-    if (values.category === 'ROOM') {
+  const submit = (values: PostFormValues) => {
+    if (!isEdit && values.category === 'ROOM') {
       setShowConsent(true);
       return;
     }
-    mutation.mutate({ values, consent: false });
+    mutation.mutate({ values, consent: editingPost?.landlord_consent_checked ?? false });
   };
 
-  const onValidSubmit = (values: FormValues) => {
+  const onValidSubmit = (values: PostFormValues) => {
     setFormError(null);
     setSubmitError(null);
     setImageUploadError(false);
@@ -207,8 +227,11 @@ export function NewPostPage() {
     setShowAddressModal(false);
   }
 
+  const combinedPreviewUrls = [...existingImages.map((image) => image.url), ...previewUrls];
+  const totalImageCount = existingImages.length + imageFiles.length;
+
   function openImagePicker() {
-    if (imageFiles.length >= MAX_IMAGES) return;
+    if (totalImageCount >= MAX_IMAGES) return;
     fileInputRef.current?.click();
   }
 
@@ -216,7 +239,7 @@ export function NewPostPage() {
     const incoming = Array.from(files ?? []);
     if (!incoming.length) return;
 
-    const remaining = MAX_IMAGES - imageFiles.length;
+    const remaining = MAX_IMAGES - totalImageCount;
     const nextFiles = [...imageFiles, ...incoming.slice(0, remaining)];
 
     previewUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -226,9 +249,15 @@ export function NewPostPage() {
   }
 
   function removeImage(index: number) {
-    const nextFiles = imageFiles.filter((_, i) => i !== index);
-    const nextUrls = previewUrls.filter((_, i) => i !== index);
-    URL.revokeObjectURL(previewUrls[index]);
+    if (index < existingImages.length) {
+      setExistingImages((current) => current.filter((_, i) => i !== index));
+      return;
+    }
+
+    const newIndex = index - existingImages.length;
+    const nextFiles = imageFiles.filter((_, i) => i !== newIndex);
+    const nextUrls = previewUrls.filter((_, i) => i !== newIndex);
+    URL.revokeObjectURL(previewUrls[newIndex]);
     setImageFiles(nextFiles);
     setPreviewUrls(nextUrls);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -240,22 +269,42 @@ export function NewPostPage() {
     );
   }
 
+  if (isEdit && isLoadingPost) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-[#64748b]">
+        게시글을 불러오는 중입니다.
+      </main>
+    );
+  }
+
+  if (isEdit && !isLoadingPost && !editingPost) {
+    return (
+      <main className="mx-auto max-w-[860px] p-6">
+        <p className="text-lg font-semibold">게시글을 찾을 수 없습니다.</p>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-[#f8fafc] text-[#111827]">
-      <header className="sticky top-0 z-20 border-b border-[#e2e8f0] bg-[#f8fafc]/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[860px] items-center justify-between px-4 md:h-16">
+      <header className={SUBPAGE_HEADER}>
+        <div className={FORM_PAGE_HEADER_INNER}>
           <button
             aria-label="뒤로 가기"
             className="flex size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-[#eef4ff]"
-            onClick={() => navigate(-1)}
+            onClick={() => (isEdit ? navigate('/my-posts') : navigate(-1))}
             type="button"
           >
             <ChevronLeft aria-hidden="true" className="size-6" />
           </button>
-          <h1 className="text-lg font-bold md:text-xl">게시글 등록</h1>
-          <button className="text-sm font-semibold text-[#64748b] transition hover:text-[#2563eb] md:text-base" type="button">
-            임시저장
-          </button>
+          <h1 className="text-lg font-bold md:text-xl">{isEdit ? '게시글 수정' : '게시글 등록'}</h1>
+          {!isEdit ? (
+            <button className="text-sm font-semibold text-[#64748b] transition hover:text-[#2563eb] md:text-base" type="button">
+              임시저장
+            </button>
+          ) : (
+            <span className="w-12" />
+          )}
         </div>
       </header>
 
@@ -268,17 +317,23 @@ export function NewPostPage() {
         {isDesktop ? (
           <div>
           <FormCard title="카테고리">
-            <CategoryTabs category={category} onChange={(value) => setValue('category', value)} />
+            {isEdit ? (
+              <p className="text-sm font-semibold text-[#111827]">
+                {categories.find((item) => item.value === category)?.label ?? category}
+              </p>
+            ) : (
+              <CategoryTabs category={category} onChange={(value) => setValue('category', value)} />
+            )}
           </FormCard>
 
           <ImageUploadSection
             className="mt-4"
-            imageCount={previewUrls.length}
+            imageCount={totalImageCount}
             label="이미지 등록"
             onAdd={openImagePicker}
-            canAddMore={imageFiles.length < MAX_IMAGES}
+            canAddMore={totalImageCount < MAX_IMAGES}
             onRemove={removeImage}
-            previewUrls={previewUrls}
+            previewUrls={combinedPreviewUrls}
             variant="desktop"
           />
 
@@ -400,18 +455,24 @@ export function NewPostPage() {
         ) : (
           <div>
           <ImageUploadSection
-            imageCount={previewUrls.length}
+            imageCount={totalImageCount}
             label="사진 등록"
             onAdd={openImagePicker}
-            canAddMore={imageFiles.length < MAX_IMAGES}
+            canAddMore={totalImageCount < MAX_IMAGES}
             onRemove={removeImage}
-            previewUrls={previewUrls}
+            previewUrls={combinedPreviewUrls}
             variant="mobile"
           />
 
           <FormCard className="mt-4">
             <Field label="카테고리">
-              <CategoryTabs category={category} onChange={(value) => setValue('category', value)} variant="mobile" />
+              {isEdit ? (
+                <p className="text-sm font-semibold text-[#111827]">
+                  {categories.find((item) => item.value === category)?.label ?? category}
+                </p>
+              ) : (
+                <CategoryTabs category={category} onChange={(value) => setValue('category', value)} variant="mobile" />
+              )}
             </Field>
 
             {category === 'ROOM' && (
@@ -558,13 +619,13 @@ export function NewPostPage() {
           <p className="mt-4 text-sm text-red-600">{submitError}</p>
         )}
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e2e8f0] bg-[#f8fafc]/95 px-4 py-3 backdrop-blur md:static md:mt-8 md:border-0 md:bg-transparent md:p-0">
+        <div className={`${MOBILE_STICKY_FOOTER} md:static md:mt-8 md:border-0 md:bg-transparent md:p-0`}>
           <button
             className="flex h-12 w-full items-center justify-center rounded-lg bg-[#2563eb] text-base font-bold text-white shadow-sm transition hover:bg-[#1d4ed8] disabled:bg-[#93c5fd]"
             disabled={mutation.isPending}
             type="submit"
           >
-            {mutation.isPending ? '등록 중…' : '등록하기'}
+            {mutation.isPending ? (isEdit ? '저장 중…' : '등록 중…') : isEdit ? '수정 완료' : '등록하기'}
           </button>
           <p className="mt-2 hidden text-center text-xs text-[#64748b] md:block">
             등록 시 커뮤니티 이용약관에 동의한 것으로 간주됩니다.
@@ -647,7 +708,7 @@ function CategoryTabs({
   );
 }
 
-function readApiErrorMessage(error: unknown) {
+function readApiErrorMessage(error: unknown, isEdit = false) {
   if (axios.isAxiosError(error)) {
     if (!error.response) {
       return '서버에 연결할 수 없습니다. 백엔드가 실행 중인지 확인해 주세요. (docker compose up)';
@@ -664,7 +725,9 @@ function readApiErrorMessage(error: unknown) {
       return '지도 API 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.';
     }
   }
-  return '등록에 실패했습니다. 입력값과 서버 설정을 확인하세요.';
+  return isEdit
+    ? '수정에 실패했습니다. 입력값과 서버 설정을 확인하세요.'
+    : '등록에 실패했습니다. 입력값과 서버 설정을 확인하세요.';
 }
 
 function ImageUploadSection({
