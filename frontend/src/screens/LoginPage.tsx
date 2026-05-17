@@ -1,33 +1,17 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { ArrowLeftRight, Handshake, Lock, Mail, Repeat2, ShieldCheck, Users } from 'lucide-react';
-<<<<<<< HEAD
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
-=======
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { api, type User } from '../api';
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
 import { setCurrentUser } from '../session';
 
 export function LoginPage() {
   const navigate = useNavigate();
-<<<<<<< HEAD
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-=======
-  const [email, setEmail] = useState('ssafy1@example.com');
-  const [password, setPassword] = useState('ssafyrelay');
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
   const [error, setError] = useState('');
 
-  const { data: mockUsers = [] } = useQuery({
-    queryKey: ['mock-users'],
-    queryFn: async () => (await api.get<User[]>('/users/mock')).data,
-    retry: 1,
-    staleTime: 60_000,
-  });
 
   const { mutate: login, isPending } = useMutation({
     mutationFn: async () => {
@@ -47,12 +31,6 @@ export function LoginPage() {
       navigate(from ?? '/posts', { replace: true });
     },
     onError: () => {
-      const mockUser = mockUsers[0];
-      if (mockUser) {
-        setCurrentUser(mockUser, 'mock-dev-token');
-        navigate('/posts');
-        return;
-      }
       setError('이메일 또는 비밀번호가 올바르지 않습니다.');
     },
   });

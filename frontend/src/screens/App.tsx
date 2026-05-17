@@ -1,24 +1,15 @@
 import type { ReactElement } from 'react';
 import { Bell, CircleUserRound, Heart, Home, MessageSquareText, Search, User } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate, useRoutes } from 'react-router-dom';
-<<<<<<< HEAD
 import { getCurrentUserNickname, isLoggedIn } from '../session';
-=======
-import { getCurrentUserId, getCurrentUserNickname } from '../session';
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
 import { ChatListPage } from './ChatListPage';
 import { ChatRoomPage } from './ChatRoomPage';
 import { LoginPage } from './LoginPage';
 import { NewPostPage } from './NewPostPage';
 import { PostDetailPage } from './PostDetailPage';
 import { PostListPage } from './PostListPage';
-<<<<<<< HEAD
 import { ProfilePage } from './ProfilePage';
 import { RegisterPage } from './RegisterPage';
-=======
-import { MyPostsPage } from './MyPostsPage';
-import { ProfilePage } from './ProfilePage';
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
 import { SavedPostsPage } from './SavedPostsPage';
 
 function NotFoundPage() {
@@ -65,15 +56,10 @@ export function App() {
     location.pathname === '/posts' ||
     location.pathname === '/chats' ||
     location.pathname === '/saved' ||
-<<<<<<< HEAD
-=======
-    location.pathname === '/my-posts' ||
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
     location.pathname === '/profile';
 
   const page = useRoutes([
     { index: true, element: <Navigate replace to="/posts" /> },
-<<<<<<< HEAD
     { path: 'login', element: <GuestGuard><LoginPage /></GuestGuard> },
     { path: 'register', element: <GuestGuard><RegisterPage /></GuestGuard> },
     { path: 'posts', element: <AuthGuard><PostListPage /></AuthGuard> },
@@ -83,17 +69,6 @@ export function App() {
     { path: 'chats', element: <AuthGuard><ChatListPage /></AuthGuard> },
     { path: 'chats/:roomId', element: <AuthGuard><ChatRoomPage /></AuthGuard> },
     { path: 'profile', element: <AuthGuard><ProfilePage /></AuthGuard> },
-=======
-    { path: 'login', element: <LoginPage /> },
-    { path: 'posts', element: <PostListPage /> },
-    { path: 'posts/new', element: <NewPostPage /> },
-    { path: 'posts/:postId', element: <PostDetailPage /> },
-    { path: 'saved', element: <SavedPostsPage /> },
-    { path: 'my-posts', element: <MyPostsPage /> },
-    { path: 'profile', element: <ProfilePage /> },
-    { path: 'chats', element: <ChatListPage /> },
-    { path: 'chats/:roomId', element: <ChatRoomPage /> },
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
     { path: '*', element: <NotFoundPage /> },
   ]);
 
@@ -102,21 +77,8 @@ export function App() {
       {!hideAppChrome && (
         <AppHeader
           nickname={nickname}
-<<<<<<< HEAD
           onProfileClick={() => navigate('/profile')}
           pageTitle={location.pathname === '/saved' ? '찜한 글' : undefined}
-=======
-          onProfileClick={() => navigate(getCurrentUserId() ? '/profile' : '/login')}
-          pageTitle={
-            location.pathname === '/saved'
-              ? '찜한 글'
-              : location.pathname === '/my-posts'
-                ? '내 게시글 관리'
-                : location.pathname === '/profile'
-                  ? '내 정보'
-                  : undefined
-          }
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
           pathname={location.pathname}
         />
       )}
@@ -160,15 +122,7 @@ function AppHeader({
               </Link>
             ))}
             <button
-<<<<<<< HEAD
               className={headerNavLinkClass(pathname === '/profile')}
-=======
-              className={
-                pathname === '/profile'
-                  ? 'rounded-lg bg-[#eef4ff] px-3 py-1.5 font-bold text-[#0b55d9]'
-                  : headerNavLinkClass(pathname === '/login')
-              }
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
               onClick={onProfileClick}
               type="button"
             >
@@ -195,18 +149,7 @@ function AppHeader({
 
       <div className="bg-[#2563eb] px-3 pb-2 pt-2 md:hidden">
         <div className="flex items-center justify-between text-white">
-          <Link
-            className="text-lg font-bold"
-            to={
-              pageTitle === '찜한 글'
-                ? '/saved'
-                : pageTitle === '내 게시글 관리'
-                  ? '/my-posts'
-                  : pageTitle === '내 정보'
-                    ? '/profile'
-                    : '/posts'
-            }
-          >
+          <Link className="text-lg font-bold" to={pageTitle ? '/saved' : '/posts'}>
             {pageTitle ?? 'SSAFY Relay'}
           </Link>
           <div className="flex items-center gap-4">
@@ -246,16 +189,7 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
     { label: '홈', to: '/posts', icon: Home, active: pathname === '/posts' },
     { label: '채팅', to: '/chats', icon: MessageSquareText, active: pathname === '/chats' },
     { label: '찜', to: '/saved', icon: Heart, active: pathname === '/saved' },
-<<<<<<< HEAD
     { label: '내 정보', to: '/profile', icon: User, active: pathname === '/profile' },
-=======
-    {
-      label: '내 정보',
-      to: getCurrentUserId() ? '/profile' : '/login',
-      icon: User,
-      active: pathname === '/profile' || pathname === '/login',
-    },
->>>>>>> 8946d2c18f898ee0252c0d5c2688a022c8faf331
   ];
 
   return (
