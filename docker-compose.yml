@@ -23,13 +23,11 @@ services:
       context: ./backend
     container_name: ssafy-service-backend
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       DATABASE_URL: ${DATABASE_URL:-mysql+pymysql://ssafy:ssafy@mysql:3306/ssafy_service}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
-      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
-      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
-      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
-      KAKAO_REST_API_KEY: ${KAKAO_REST_API_KEY:-}
       USE_MOCK_GEOCODE: ${USE_MOCK_GEOCODE:-true}
       SSAFY_GUMI_LAT: ${SSAFY_GUMI_LAT:-36.1070}
       SSAFY_GUMI_LNG: ${SSAFY_GUMI_LNG:-128.4160}
