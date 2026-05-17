@@ -48,6 +48,6 @@ class MessageRead(BaseModel):
     sender_id: str
     content: str
     created_at: datetime
-
+    is_read: bool
     model_config = {"from_attributes": True}
 

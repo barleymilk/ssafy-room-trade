@@ -4,6 +4,7 @@ services:
     container_name: ssafy-service-mysql
     restart: unless-stopped
     environment:
+      TZ: Asia/Seoul
       MYSQL_DATABASE: ${MYSQL_DATABASE:-ssafy_service}
       MYSQL_USER: ${MYSQL_USER:-ssafy}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ssafy}
@@ -26,6 +27,7 @@ services:
     env_file:
       - .env
     environment:
+      TZ: Asia/Seoul
       DATABASE_URL: ${DATABASE_URL:-mysql+pymysql://ssafy:ssafy@mysql:3306/ssafy_service}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
       USE_MOCK_GEOCODE: ${USE_MOCK_GEOCODE:-true}
@@ -60,6 +62,15 @@ services:
     depends_on:
       - backend
     command: npm run dev -- --host 0.0.0.0
+  
+  adminer:
+    image: adminer
+    container_name: ssafy-service-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
 
 volumes:
   mysql_data:
