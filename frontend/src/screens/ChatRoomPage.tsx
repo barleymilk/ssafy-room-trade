@@ -80,6 +80,55 @@ export function ChatRoomPage() {
     enabled: Boolean(roomId),
   });
 
+  useEffect(() => {
+    if (roomId) {
+      api.patch(`/chatrooms/${roomId}/messages/read`).catch(console.error);
+    }
+  }, [roomId]);
+
+
+  useEffect(() => {
+    if (!roomId) return;
+
+    const wsUrl = `ws://localhost:8000/api/chatrooms/${roomId}/ws`; 
+    const ws = new WebSocket(wsUrl);
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      // 🌟 상대방이 내 메시지를 읽었다는 웹소켓 이벤트를 받은 경우
+      if (data.type === 'READ_RECEIPT') {
+        queryClient.setQueryData(['messages', roomId], (oldMessages: Message[] | undefined) => {
+          if (!oldMessages) return oldMessages;
+          // 내가 보낸 메시지들을 모두 '읽음(is_read: true)'으로 업데이트
+          return oldMessages.map((msg) => 
+            msg.sender_id !== data.reader_id ? { ...msg, is_read: true } : msg
+          );
+        });
+        return; // 읽음 처리 신호이므로 아래 새 메시지 추가 로직은 타지 않음
+      }
+
+      // 일반 새 메시지 수신인 경우
+      const newMessage: Message = data;
+      
+      // 내가 보낸 메시지가 아닌 새 메시지가 들어왔는데 현재 채팅방을 보고 있다면 즉시 다시 읽음 처리
+      if (newMessage.sender_id !== currentUserId) {
+        api.patch(`/chatrooms/${roomId}/messages/read`).catch(console.error);
+      }
+
+      queryClient.setQueryData(['messages', roomId], (oldMessages: Message[] | undefined) => {
+        if (!oldMessages) return [newMessage];
+        const isDuplicate = oldMessages.some((msg) => msg.id === newMessage.id);
+        if (isDuplicate) return oldMessages;
+        return [...oldMessages, newMessage];
+      });
+
+      queryClient.invalidateQueries({ queryKey: ['chatrooms'] });
+    };
+
+    return () => ws.close();
+  }, [roomId, queryClient, currentUserId]);
+
   const { data: post } = useQuery({
     queryKey: ['post', room?.post.id],
     queryFn: async () => (await api.get<PostDetail>(`/posts/${room!.post.id}`)).data,
@@ -90,8 +139,8 @@ export function ChatRoomPage() {
     mutationFn: async () => (await api.post<Message>(`/chatrooms/${roomId}/messages`, { content })).data,
     onSuccess: () => {
       setContent('');
-      queryClient.invalidateQueries({ queryKey: ['messages', roomId] });
-      queryClient.invalidateQueries({ queryKey: ['chatrooms'] });
+      //queryClient.invalidateQueries({ queryKey: ['messages', roomId] });
+      //queryClient.invalidateQueries({ queryKey: ['chatrooms'] });
     },
   });
 
@@ -221,7 +270,7 @@ export function ChatRoomPage() {
                             mine ? 'justify-end' : 'justify-start'
                           }`}
                         >
-                          {mine && <span>읽음</span>}
+                          {mine && message.is_read && <span>읽음</span>}
                           <span>{formatMessageTime(message.created_at)}</span>
                         </div>
                       </div>
