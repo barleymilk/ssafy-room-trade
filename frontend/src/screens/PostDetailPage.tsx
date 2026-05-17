@@ -6,12 +6,10 @@ import {
   Heart,
   MapPin,
   MessageCircle,
-  MoreVertical,
-  Share2,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ImageDetailViewer } from '../components/ImageDetailViewer';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, type PostDetail } from '../api';
 import {
   detailCategoryBadge,
@@ -23,8 +21,9 @@ import {
   statusBadgeClass,
   statusLabel,
 } from '../format';
-import { isPostSaved, toggleSavedPost } from '../favorites';
+import { useFavoriteStatus, useToggleFavorite } from '../favorites';
 import { SUBPAGE_HEADER, SUBPAGE_HEADER_INNER } from '../layout';
+import { PostDetailLocationState, resolvePostDetailBack } from '../postNavigation';
 import { getCurrentUserId } from '../session';
 
 const PLACEHOLDER_IMAGES = [
@@ -36,9 +35,15 @@ const PLACEHOLDER_IMAGES = [
 export function PostDetailPage() {
   const { postId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo = resolvePostDetailBack(location.state as PostDetailLocationState | null);
   const currentUserId = getCurrentUserId();
+
+  function handleBack() {
+    navigate(backTo, { replace: true });
+  }
   const [selectedImage, setSelectedImage] = useState(0);
-  const [liked, setLiked] = useState(false);
+  const numericPostId = postId ? Number(postId) : undefined;
 
   const { data: post, isLoading } = useQuery({
     queryKey: ['post', postId],
@@ -46,13 +51,12 @@ export function PostDetailPage() {
     enabled: Boolean(postId),
   });
 
-  useEffect(() => {
-    if (post) setLiked(isPostSaved(currentUserId, post.id));
-  }, [post, currentUserId]);
+  const { data: liked = false } = useFavoriteStatus(numericPostId, Boolean(currentUserId && numericPostId));
+  const toggleFavorite = useToggleFavorite();
 
   function handleToggleLike() {
-    if (!post) return;
-    setLiked(toggleSavedPost(currentUserId, post.id));
+    if (!numericPostId || !currentUserId) return;
+    toggleFavorite.mutate({ postId: numericPostId, saved: liked });
   }
 
   const chatMutation = useMutation({
@@ -84,7 +88,7 @@ export function PostDetailPage() {
             <button
               aria-label="뒤로 가기"
               className="flex size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-[#eef4ff] md:hidden"
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               type="button"
             >
               <ChevronLeft aria-hidden="true" className="size-6" />
@@ -92,7 +96,7 @@ export function PostDetailPage() {
             <button
               aria-label="뒤로 가기"
               className="hidden size-10 items-center justify-center rounded-md text-[#111827] transition hover:bg-[#eef4ff] md:flex"
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               type="button"
             >
               <ArrowLeft aria-hidden="true" className="size-5" />
@@ -103,20 +107,7 @@ export function PostDetailPage() {
             </Link>
             <span className="hidden text-base font-medium text-[#64748b] md:inline">매물 상세</span>
           </div>
-          <div className="flex w-20 shrink-0 items-center justify-end gap-1 md:w-auto md:gap-4">
-            <button aria-label="공유" className="flex size-10 items-center justify-center text-[#111827] md:hidden" type="button">
-              <Share2 aria-hidden="true" className="size-5" />
-            </button>
-            <button aria-label="더보기" className="flex size-10 items-center justify-center text-[#111827] md:hidden" type="button">
-              <MoreVertical aria-hidden="true" className="size-5" />
-            </button>
-            <Link
-              className="hidden rounded-lg bg-[#2563eb] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d4ed8] md:inline-flex"
-              to="/posts/new"
-            >
-              게시글 등록
-            </Link>
-          </div>
+          <span className="w-10 shrink-0 md:hidden" aria-hidden="true" />
         </div>
       </header>
 
@@ -333,9 +324,6 @@ function AuthorCard({ nickname, mannerScore }: { nickname: string; mannerScore: 
             </div>
           </div>
         </div>
-        <button className="hidden shrink-0 rounded-md border border-[#e2e8f0] px-3 py-1.5 text-sm font-semibold text-[#64748b] md:block" type="button">
-          프로필 보기
-        </button>
       </div>
       <div className="mt-3 hidden items-center gap-3 md:flex">
         <span className="text-sm text-[#64748b]">매너온도 {mannerScore}.5°C</span>

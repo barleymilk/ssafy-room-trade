@@ -17,3 +17,4 @@ class User(Base):
 
     posts = relationship("Post", back_populates="author")
     sent_messages = relationship("Message", back_populates="sender")
+    favorites = relationship("Favorite", back_populates="user", cascade="all, delete-orphan")

@@ -1,15 +1,21 @@
-const STORAGE_PREFIX = 'savedPostIds';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, type PostCategory, type PostListItem } from './api';
 
-export const SAVED_POSTS_CHANGED = 'saved-posts-changed';
+export const favoritesQueryKey = (category?: PostCategory | null) =>
+  category ? (['favorites', category] as const) : (['favorites'] as const);
 
-function storageKey(userId: string) {
-  return `${STORAGE_PREFIX}:${userId}`;
+export const favoriteStatusQueryKey = (postId: number) => ['favorite', postId] as const;
+
+const LEGACY_STORAGE_PREFIX = 'savedPostIds';
+const MIGRATED_KEY = 'favoritesMigrated';
+
+function legacyStorageKey(userId: string) {
+  return `${LEGACY_STORAGE_PREFIX}:${userId}`;
 }
 
-export function getSavedPostIds(userId: string | null): number[] {
-  if (!userId) return [];
+function readLegacyIds(userId: string): number[] {
   try {
-    const raw = localStorage.getItem(storageKey(userId));
+    const raw = localStorage.getItem(legacyStorageKey(userId));
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
     return Array.isArray(parsed) ? parsed.filter((id): id is number => typeof id === 'number') : [];
   } catch {
@@ -17,20 +23,60 @@ export function getSavedPostIds(userId: string | null): number[] {
   }
 }
 
-export function isPostSaved(userId: string | null, postId: number) {
-  return getSavedPostIds(userId).includes(postId);
+/** localStorage 찜 목록을 서버로 한 번 이전 */
+export async function migrateLocalFavorites(userId: string): Promise<void> {
+  const flagKey = `${MIGRATED_KEY}:${userId}`;
+  if (localStorage.getItem(flagKey)) return;
+
+  const ids = readLegacyIds(userId);
+  if (ids.length) {
+    await Promise.all(ids.map((id) => api.post(`/favorites/${id}`).catch(() => undefined)));
+  }
+
+  localStorage.removeItem(legacyStorageKey(userId));
+  localStorage.setItem(flagKey, '1');
 }
 
-export function setPostSaved(userId: string | null, postId: number, saved: boolean) {
-  if (!userId) return;
-  const ids = getSavedPostIds(userId);
-  const next = saved ? (ids.includes(postId) ? ids : [...ids, postId]) : ids.filter((id) => id !== postId);
-  localStorage.setItem(storageKey(userId), JSON.stringify(next));
-  window.dispatchEvent(new Event(SAVED_POSTS_CHANGED));
+export function fetchFavorites(category?: PostCategory | null) {
+  const params = category ? { category } : undefined;
+  return api.get<PostListItem[]>('/favorites', { params }).then((res) => res.data);
 }
 
-export function toggleSavedPost(userId: string | null, postId: number) {
-  const saved = isPostSaved(userId, postId);
-  setPostSaved(userId, postId, !saved);
-  return !saved;
+export function fetchFavoriteStatus(postId: number) {
+  return api.get<{ saved: boolean }>(`/favorites/${postId}`).then((res) => res.data.saved);
+}
+
+export function useFavorites(category?: PostCategory | null, enabled = true) {
+  return useQuery({
+    queryKey: favoritesQueryKey(category),
+    queryFn: () => fetchFavorites(category),
+    enabled,
+  });
+}
+
+export function useFavoriteStatus(postId: number | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: favoriteStatusQueryKey(postId ?? 0),
+    queryFn: () => fetchFavoriteStatus(postId!),
+    enabled: enabled && postId != null,
+  });
+}
+
+export function useToggleFavorite() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ postId, saved }: { postId: number; saved: boolean }) => {
+      if (saved) {
+        await api.delete(`/favorites/${postId}`);
+        return false;
+      }
+      await api.post(`/favorites/${postId}`);
+      return true;
+    },
+    onSuccess: (_saved, { postId }) => {
+      queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: favoriteStatusQueryKey(postId) });
+    },
+  });
 }

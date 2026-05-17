@@ -4,7 +4,8 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useRoutes, useSearchParams } from 'react-router-dom';
 import { MOBILE_BOTTOM_NAV } from '../layout';
 import { POST_SEARCH_PARAM, getPostSearchKeyword } from '../postsQuery';
-import { getCurrentUserNickname, isLoggedIn } from '../session';
+import { migrateLocalFavorites } from '../favorites';
+import { getCurrentUserId, getCurrentUserNickname, isLoggedIn } from '../session';
 import { ChatListPage } from './ChatListPage';
 import { ChatRoomPage } from './ChatRoomPage';
 import { LoginPage } from './LoginPage';
@@ -46,6 +47,11 @@ export function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const nickname = getCurrentUserNickname();
+
+  useEffect(() => {
+    const userId = getCurrentUserId();
+    if (userId) void migrateLocalFavorites(userId);
+  }, []);
   const isPostDetail = /^\/posts\/\d+$/.test(location.pathname);
   const isPostEdit = /^\/posts\/\d+\/edit$/.test(location.pathname);
   const isChatRoom = /^\/chats\/\d+$/.test(location.pathname);

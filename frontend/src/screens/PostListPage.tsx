@@ -7,6 +7,7 @@ import { api, type PostCategory, type PostListItem, type PostStatus } from '../a
 import { formatDistance, formatMoney, statusLabel } from '../format';
 import { FabNewPost } from '../components/FabNewPost';
 import { CARD_GRID, PAGE_MAIN } from '../layout';
+import { POST_LIST_PATH, postDetailBackState } from '../postNavigation';
 import { buildPostsHref, getPostSearchKeyword } from '../postsQuery';
 
 const categoryFilters: { label: string; value: PostCategory | null }[] = [
@@ -230,6 +231,7 @@ function PostCard({ post, index }: { post: PostListItem; index: number }) {
   return (
     <Link
       className="group overflow-hidden rounded-lg border border-[#cbd5e1] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      state={postDetailBackState(POST_LIST_PATH)}
       to={`/posts/${post.id}`}
     >
       <div className="relative aspect-[1.08/1] overflow-hidden bg-[#e2e8f0] md:aspect-[2.1/1]">

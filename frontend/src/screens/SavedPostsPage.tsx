@@ -1,11 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Heart, MapPin } from 'lucide-react';
-import { useEffect, useMemo, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { useMemo, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api, type PostCategory, type PostListItem } from '../api';
+import { type PostCategory, type PostListItem } from '../api';
 import { StatusStatePreset } from '../components/StatusState';
 import { CARD_GRID, CARD_SURFACE, PAGE_DESKTOP_TITLE, PAGE_LEAD, PAGE_MAIN } from '../layout';
-import { getSavedPostIds, SAVED_POSTS_CHANGED, toggleSavedPost } from '../favorites';
+import { useFavorites, useToggleFavorite } from '../favorites';
 import {
   categoryLabel,
   formatChatTime,
@@ -14,6 +13,7 @@ import {
   statusBadgeClass,
   statusLabel,
 } from '../format';
+import { SAVED_POSTS_PATH, postDetailBackState } from '../postNavigation';
 import { getCurrentUserId } from '../session';
 
 const categoryFilters: { label: string; value: PostCategory | null }[] = [
@@ -30,28 +30,7 @@ export function SavedPostsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const category = (searchParams.get('category') as PostCategory | null) || null;
   const page = Math.max(1, Number(searchParams.get('page') || '1') || 1);
-  const [savedIds, setSavedIds] = useState(() => getSavedPostIds(userId));
-
-  useEffect(() => {
-    function syncSavedIds() {
-      setSavedIds(getSavedPostIds(userId));
-    }
-    syncSavedIds();
-    window.addEventListener(SAVED_POSTS_CHANGED, syncSavedIds);
-    return () => window.removeEventListener(SAVED_POSTS_CHANGED, syncSavedIds);
-  }, [userId]);
-
-  const { data: posts = [], isLoading } = useQuery({
-    queryKey: ['posts'],
-    queryFn: async () => (await api.get<PostListItem[]>('/posts')).data,
-  });
-
-  const savedPosts = useMemo(() => {
-    const idSet = new Set(savedIds);
-    return posts
-      .filter((post) => idSet.has(post.id))
-      .filter((post) => !category || post.category === category);
-  }, [posts, savedIds, category]);
+  const { data: savedPosts = [], isLoading } = useFavorites(category, Boolean(userId));
 
   const totalPages = Math.max(1, Math.ceil(savedPosts.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -102,10 +81,10 @@ export function SavedPostsPage() {
 
       {userId && !isLoading && savedPosts.length === 0 && (
         <div className="mt-8 md:mt-12">
-          {savedIds.length === 0 || !category ? (
-            <StatusStatePreset preset="noSaved" />
-          ) : (
+          {category ? (
             <StatusStatePreset onAction={() => setCategory(null)} preset="noSearchResults" />
+          ) : (
+            <StatusStatePreset preset="noSaved" />
           )}
         </div>
       )}
@@ -114,7 +93,7 @@ export function SavedPostsPage() {
         <>
           <section className={CARD_GRID}>
             {pagePosts.map((post) => (
-              <SavedPostCard key={post.id} post={post} userId={userId} />
+              <SavedPostCard key={post.id} post={post} />
             ))}
           </section>
 
@@ -185,19 +164,20 @@ function CategoryFilters({
   );
 }
 
-function SavedPostCard({ post, userId }: { post: PostListItem; userId: string }) {
+function SavedPostCard({ post }: { post: PostListItem }) {
   const category = cardCategory(post.category);
+  const toggleFavorite = useToggleFavorite();
 
   function handleToggleFavorite(event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
-    toggleSavedPost(userId, post.id);
+    toggleFavorite.mutate({ postId: post.id, saved: true });
   }
 
   return (
     <article className={`${CARD_SURFACE} transition hover:-translate-y-0.5 hover:shadow-md`}>
       <div className="relative aspect-[1.08/1] bg-[#e2e8f0] md:aspect-[2.1/1]">
-        <Link className="block size-full" to={`/posts/${post.id}`}>
+        <Link className="block size-full" state={postDetailBackState(SAVED_POSTS_PATH)} to={`/posts/${post.id}`}>
           {post.thumbnail_url ? (
             <img alt="" className="size-full object-cover" src={post.thumbnail_url} />
           ) : (
@@ -224,7 +204,7 @@ function SavedPostCard({ post, userId }: { post: PostListItem; userId: string })
         </button>
       </div>
 
-      <Link className="block p-3 md:p-5" to={`/posts/${post.id}`}>
+      <Link className="block p-3 md:p-5" state={postDetailBackState(SAVED_POSTS_PATH)} to={`/posts/${post.id}`}>
         <p className="text-xs font-semibold text-[#2563eb] md:hidden">{category.label}</p>
         {post.category === 'ROOM' && post.distance_from_ssafy_meters != null && (
           <p className="text-xs font-semibold text-[#0f766e] md:text-sm">
